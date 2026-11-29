@@ -1,0 +1,9 @@
+name = "gorsky_kuske"
+version = "0.1.0"
+defaultTargets = ["GorskyKuske"]
+
+[leanOptions]
+autoImplicit = false
+
+[[lean_lib]]
+name = "GorskyKuske"

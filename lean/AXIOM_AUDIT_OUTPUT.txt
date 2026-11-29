@@ -1,0 +1,174 @@
+'GorskyKuske.BipGraph.isCompleteBipartite_hasConnectivity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GorskyKuske.BipGraph.SimpleCycle.len_even_ge_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GorskyKuske.BipGraph.lemma_6_0_plummer_expansion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GorskyKuske.BipGraph.theorem_6_1_connectivity_lifting' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GorskyKuske.BipGraph.corollary_6_1_brace_4_connected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GorskyKuske.BipGraph.lemma_6_2_neighborhood_non_cyclable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GorskyKuske.BipGraph.theorem_6_3_component_size_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GorskyKuske.BipGraph.theorem_6_3_atom_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GorskyKuske.BipGraph.theorem_6_3_atom_deletion_connectivity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GorskyKuske.BipGraph.lemma_6_4_parity_swap_obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GorskyKuske.BipGraph.theorem_6_6_cut_crossing_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GorskyKuske.BipGraph.theorem_6_6_cut_crossing_conformal_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'GorskyKuske.BipGraph.theorem_6_6_exact_cut_balance_id' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GorskyKuske.BipGraph.theorem_6_6_exact_cut_balance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GorskyKuske.BipGraph.theorem_6_6_component_index_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GorskyKuske.SGraph.menger_AB' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GorskyKuske.SGraph.menger_two_paths_of_nonadj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GorskyKuske.SGraph.menger_fan' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GorskyKuske.SGraph.fan_reroute_cycle_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GorskyKuske.BipGraph.exact_partition_lemma_gen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GorskyKuske.BipGraph.universal_k_cut_path_extension' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GorskyKuske.BipGraph.glue_two_side_cycle_balance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GorskyKuske.BipGraph.atom_one_sided_cyclability_contradiction' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'GorskyKuske.BipGraph.theorem_no_mixed_cut_lt_minDeg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GorskyKuske.BipGraph.theorem_no_onesided_cut_le_minDeg_sub_two' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'GorskyKuske.BipGraph.theorem_no_onesided_cut_regular' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GorskyKuske.BipGraph.theorem_nonregular_high_connectivity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GorskyKuske.BipGraph.theorem_kappa_lt_deg_impossible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GorskyKuske.BipGraph.theorem_gorsky_kuske_two_regular' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GorskyKuske.BipGraph.brace_minDeg_ge_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GorskyKuske.BipGraph.brace_three_connected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GorskyKuske.BipGraph.theorem_brace_three_cut_trivial_A' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GorskyKuske.BipGraph.theorem_nonregular_kappa_ge_minDeg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GorskyKuske.BipGraph.dirac_independent_set_B_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GorskyKuske.BipGraph.theorem_deg3_implies_cubic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GorskyKuske.SGraph.partition_lemma_general' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GorskyKuske.SGraph.partition_lemma_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GorskyKuske.BipGraph.kn_minus_edge_is_brace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GorskyKuske.BipGraph.kn_minus_edge_short_cycle_conformal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GorskyKuske.BipGraph.kn_minus_edge_exists_nonconformal_cycle' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'GorskyKuske.BipGraph.SimpleCycle.residual_shore_sizes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GorskyKuske.BipGraph.cut_crossing_bound_of_conformal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GorskyKuske.BipGraph.cut_balance_of_conformal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GorskyKuske.BipGraph.perfectMatchingOut_of_hall' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GorskyKuske.BipGraph.conformal_iff_cut_crossing_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GorskyKuske.BipGraph.perfectMatchingOut_of_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GorskyKuske.BipGraph.isCycleConformal_of_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GorskyKuske.BipGraph.isBrace_of_complete' depends on axioms: [propext, Quot.sound]
+'GorskyKuske.BipGraph.dirac_three_vertices_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GorskyKuske.BipGraph.induced_pair_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GorskyKuske.BipGraph.noncyclable_triple_terminals' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GorskyKuske.BipGraph.degree_three_noncyclable_triple_eq_neighbors' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'GorskyKuske.BipGraph.degree_three_obstruction_forbids_neighbor_cycle' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'GorskyKuske.BipGraph.degree_three_neighbor_cycle_of_high_degree' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'GorskyKuske.BipGraph.kn_minus_rectangle_pm_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GorskyKuske.BipGraph.kn_minus_rectangle_pm_of_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GorskyKuske.BipGraph.kn_minus_rectangle_short_cycle_conformal' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'GorskyKuske.BipGraph.kn_minus_rectangle_m_extendable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GorskyKuske.BipGraph.kn_minus_rectangle_is_brace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GorskyKuske.BipGraph.kn_minus_rectangle_cycle_avoiding' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GorskyKuske.BipGraph.kn_minus_rectangle_exists_nonconformal_cycle' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'GorskyKuske.BipGraph.kn_minus_rectangle_matching_number' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GorskyKuske.BipGraph.kn_minus_rectangle_deficit_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GorskyKuske.BipGraph.kn_minus_rectangle_shortest_deficit_cycle' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'GorskyKuske.BipGraph.kn_minus_rectangle_shortest_isolating_cycle' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'GorskyKuske.BipGraph.kn_minus_rectangle_unbounded_isolation_gap' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'GorskyKuske.BipGraph.kn_minus_rectangle_m_extendable_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GorskyKuske.BipGraph.theorem_6_5_gorsky_kuske_high_connectivity' depends on axioms: [propext,
+ Classical.choice,
+ GorskyKuske.watkins_mesner_theorem_1,
+ Quot.sound]
+'GorskyKuske.BipGraph.theorem_6_5_gorsky_kuske_k_connected' depends on axioms: [propext,
+ Classical.choice,
+ GorskyKuske.watkins_mesner_theorem_1,
+ Quot.sound]
+'GorskyKuske.BipGraph.corollary_6_5a_four_regular' depends on axioms: [propext,
+ Classical.choice,
+ GorskyKuske.watkins_mesner_theorem_1,
+ Quot.sound]
+'GorskyKuske.BipGraph.corollary_6_5a_four_regular_exact' depends on axioms: [propext,
+ Classical.choice,
+ GorskyKuske.watkins_mesner_theorem_1,
+ Quot.sound]
+'GorskyKuske.BipGraph.corollary_6_5b_five_regular' depends on axioms: [propext,
+ Classical.choice,
+ GorskyKuske.watkins_mesner_theorem_1,
+ Quot.sound]
+'GorskyKuske.BipGraph.corollary_6_5b_five_regular_exact' depends on axioms: [propext,
+ Classical.choice,
+ GorskyKuske.watkins_mesner_theorem_1,
+ Quot.sound]
+'GorskyKuske.BipGraph.theorem_6_6_atom_cyclability_bound' depends on axioms: [propext,
+ Classical.choice,
+ GorskyKuske.watkins_mesner_theorem_1,
+ Quot.sound]
+'GorskyKuske.BipGraph.theorem_gorsky_kuske_all_ge_four' depends on axioms: [propext,
+ Classical.choice,
+ GorskyKuske.watkins_mesner_theorem_1,
+ Quot.sound]
+'GorskyKuske.BipGraph.theorem_gorsky_kuske_all_except_three' depends on axioms: [propext,
+ Classical.choice,
+ GorskyKuske.watkins_mesner_theorem_1,
+ Quot.sound]
+'GorskyKuske.BipGraph.theorem_strong_gorsky_kuske_minDeg_ge_four' depends on axioms: [propext,
+ Classical.choice,
+ GorskyKuske.watkins_mesner_theorem_1,
+ Quot.sound]
+'GorskyKuske.BipGraph.theorem_strong_gorsky_kuske_dichotomy' depends on axioms: [propext,
+ Classical.choice,
+ GorskyKuske.watkins_mesner_theorem_1,
+ Quot.sound]
+'GorskyKuske.BipGraph.theorem_cubic_brace_zeta_ge_three' depends on axioms: [propext,
+ Classical.choice,
+ GorskyKuske.watkins_mesner_theorem_2,
+ Quot.sound]
+'GorskyKuske.BipGraph.theorem_cubic_cycle_conformal_brace_eq_K33' depends on axioms: [propext,
+ Classical.choice,
+ GorskyKuske.watkins_mesner_theorem_2,
+ Quot.sound]
+'GorskyKuske.BipGraph.three_cyclable_after_degree_three_of_no_obstruction' depends on axioms: [propext,
+ Classical.choice,
+ GorskyKuske.watkins_mesner_theorem_2,
+ Quot.sound]
+'GorskyKuske.BipGraph.degree_three_deletion_not_three_cyclable_iff' depends on axioms: [propext,
+ Classical.choice,
+ GorskyKuske.watkins_mesner_theorem_2,
+ Quot.sound]
+'GorskyKuske.BipGraph.degree_three_triple_noncyclable_iff' depends on axioms: [propext,
+ Classical.choice,
+ GorskyKuske.watkins_mesner_theorem_2,
+ Quot.sound]
+'GorskyKuske.BipGraph.min_degree_three_brace_has_isolated_survivor' depends on axioms: [propext,
+ Classical.choice,
+ GorskyKuske.watkins_mesner_theorem_2,
+ Quot.sound]
+'GorskyKuske.BipGraph.theorem_strong_gorsky_kuske_full' depends on axioms: [propext,
+ Classical.choice,
+ GorskyKuske.watkins_mesner_theorem_1,
+ GorskyKuske.watkins_mesner_theorem_2,
+ Quot.sound]
+'GorskyKuske.BipGraph.theorem_gorsky_kuske_all_regular' depends on axioms: [propext,
+ Classical.choice,
+ GorskyKuske.watkins_mesner_theorem_1,
+ GorskyKuske.watkins_mesner_theorem_2,
+ Quot.sound]
+'GorskyKuske.BipGraph.cycle_conformal_brace_iff_complete' depends on axioms: [propext,
+ Classical.choice,
+ GorskyKuske.watkins_mesner_theorem_1,
+ GorskyKuske.watkins_mesner_theorem_2,
+ Quot.sound]

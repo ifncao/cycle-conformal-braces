@@ -1,0 +1,39 @@
+\subsection{How short can a Hall obstruction be?}\label{sec:rectangle}
+
+A cycle can leave a graph without a perfect matching even when every surviving vertex has positive degree. The following family measures the difference. For $X\subseteq A$ and $Y\subseteq B$ of sizes $s,t$, let $G=K_{n,n}-E(X,Y)$ be the graph obtained by deleting all $st$ edges between $X$ and $Y$. Write $h=n-s-t$. Such graphs occur as extremal examples for matching extendability~\cite[proof of Theorem~4.1]{ZhangVanDam2023}.
+
+\begin{theorem}[Matching deficits for a deleted rectangle]\label{thm:rectangle}
+For balanced residual sets $A'\subseteq A$, $B'\subseteq B$ of size $k$, write $x=|A'\cap X|$ and $y=|B'\cap Y|$. The maximum matching size in $G[A'\cup B']$ is
+\[
+                     k-\max(0,x+y-k).
+\]
+If $s,t\ge1$ and $h\ge2$, then $G$ is a brace. For each $1\le j\le\min(s,t)$, the shortest simple cycle whose deletion leaves at least $j$ vertices unmatched on each shore by a maximum matching has length
+\[
+                           2(h+j).
+\]
+The shortest cycle whose deletion isolates a vertex has length $2(n-\max(s,t))$.
+\end{theorem}
+
+\begin{proof}
+Only vertices in $B'\setminus Y$ can match vertices in $A'\cap X$. If $x+y>k$, this leaves at least $x+y-k$ unmatched on the left. Attain the bound by matching all $k-y$ right vertices outside $Y$ to vertices of $X$, and independently matching all $k-x$ left vertices outside $X$ to vertices of $Y$. If $x+y\le k$, first match the $x$ and $y$ restricted vertices to distinct partners outside the opposite restricted sets. The two sets of unused vertices have the same size and span a complete bipartite graph.
+
+Now assume $s,t\ge1$ and $h\ge2$. Both unrestricted colour classes are nonempty, so $G$ is connected. Removing the endpoints of any matching of size $q\le h$ leaves $k=n-q\ge s+t$ vertices on each shore. The formula extends the matching, proving in particular that $G$ is a brace. A cycle of length $2m$ leaves $k=n-m$, so a deficit of at least $j$ requires $s+t-k\ge j$, or $m\ge h+j$. Conversely, retain all of $X,Y$ and fill each residual shore to size $k=s+t-j$. This is possible because $j\le\min(s,t)$. The deleted sets span $K_{h+j,h+j}$ and therefore support a simple cycle of length $2(h+j)$. The residual deficit is exactly $j$.
+
+A surviving vertex in $X$ can be isolated only if the cycle contains all $n-t$ vertices of $B\setminus Y$. This bound is attained by taking those vertices and any $n-t$ vertices on the left that avoid the chosen vertex. They span a complete bipartite graph. The argument for $Y$ gives $2(n-s)$. A vertex outside $X\cup Y$ sees every vertex on the opposite shore and cannot survive in isolation after balanced deletion. Taking the smaller of the two lengths proves the claim.
+\end{proof}
+
+For $s,t\ge1$ and $h\ge2$, the shortest nonconformal cycle has length $2(h+1)$. At this length its residual must contain all of $X$ and $Y$, and its minimum degree is $\min(s,t)-1$. The gap to the shortest cycle isolating a vertex is $2(\min(s,t)-1)$, which is unbounded even among braces. At $s=t=1$ the formula recovers Theorem~\ref{thm:kn-minus-edge}. For fixed $n\ge4$, taking $t=1$ and $1\le s\le n-3$ realizes every even length from $6$ to $2n-2$ as the shortest failure. A $4$-cycle in a brace is always conformal because either of its two perfect matchings extends.
+
+The same calculation determines the exact extension degree whenever $s,t\ge1$ and $s+t\le n$. For $0\le q<n$, every $q$-edge matching extends to a perfect matching precisely when $q\le n-s-t$. For $q\le n-s-t$ the residual formula extends every matching of size $q$. If $q>n-s-t$, set $k=n-q$ and retain $k$ vertices on each shore, giving priority to $X$ and $Y$. The retained restricted counts satisfy $x+y=\min(s,k)+\min(t,k)>k$, since $1\le k<s+t$ and $s,t\ge1$. Their complement has $q$ vertices per shore and at most $s+t-(x+y)<n-k=q$ restricted vertices in total. The matching formula gives a $q$-matching on the complement and precludes its extension on the retained vertices.
+
+For example, when $s=t=2$ and $n=6$, a shortest failure is a $6$-cycle. Its residual has adjacency matrix
+\[
+\begin{pmatrix}0&0&1\\0&0&1\\1&1&1\end{pmatrix}.
+\]
+The first two rows share a single neighbour, although the residual is connected and has even order. The first cycle isolating a vertex has length eight. In the whole rectangle family, a nonempty balanced residual with no isolated vertices is connected. If both unrestricted classes survive, any one vertex from each joins all the others; if either unrestricted class is empty, absence of isolated vertices forces a complete residual. Consequently the first cycle leaving an odd component also has length $2(n-\max(s,t))$. This distinction concerns the lengths of witnesses in a fixed graph. The graph-wide odd-component characterization of $1$-cycle resonance is due to Guo and Zhang~\cite{GuoZhang2003}.
+
+More generally, suppose a balanced bipartite graph has at least one missing edge. Let $b(G)$ be the greatest value of $|U|+|W|$ over nonempty opposite sets $U,W$ with no edge between them. If a cycle of length $2m$ leaves a maximum matching with a deficit $j>0$ on each shore, then
+\[
+                         m\ \ge\ n-b(G)+j.
+\]
+Indeed, in the residual graph on $k=n-m$ vertices per shore the defect form of Hall's theorem gives a left set $U$ with $|U|-|N(U)|=j$. Take $W$ to be the right vertices of the residual outside $N(U)$. Both sets are nonempty and $|U|+|W|=k+j$. The deleted rectangle attains the bound for every feasible $j$.

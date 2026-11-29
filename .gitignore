@@ -1,0 +1,6 @@
+lean/.lake/
+__pycache__/
+preprint/*.aux
+preprint/*.log
+preprint/*.out
+preprint/*.toc

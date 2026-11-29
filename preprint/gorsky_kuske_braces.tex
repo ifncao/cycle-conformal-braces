@@ -1,0 +1,841 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{tikz}
+\usepackage{enumitem}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{conjecture}[theorem]{Conjecture}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\kappaG}{\kappa}
+\newcommand{\zetaG}{\zeta}
+\newcommand{\degG}{\deg}
+\newcommand{\decl}[1]{\nolinkurl{#1}}
+
+\title{\textbf{Cycle-Conformal Braces Are Complete Bipartite}}
+
+\author{Yifan Cao}
+
+\date{November 2026}
+
+\hypersetup{pdftitle={Cycle-Conformal Braces Are Complete Bipartite},pdfauthor={Yifan Cao}}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+A cycle is conformal if deleting its vertices leaves a perfect matching. We prove that the only finite simple bipartite braces in which every cycle is conformal are the complete bipartite graphs, resolving both conjectures of Gorsky and Kuske. For minimum degree at least four, the proof rules out cuts smaller than the minimum degree by routing paths on both sides of a cut and comparing the resulting matching constraints. We characterize which triples fail to lie on a common cycle after an arbitrary vertex deletion. This gives a linear-time construction of a nonconformal cycle in every noncomplete brace of minimum degree three.
+
+We extend the classification to a recognition criterion for arbitrary bipartite matching-covered graphs. It tests the brace factors and whether a cycle crosses a decomposition cut at least four times, and yields polynomial-time recognition. For a complete bipartite graph with a rectangle of edges deleted, we determine the shortest cycle causing each possible matching deficit. The Lean development verifies the brace classification relative to two stated consequences of the Watkins--Mesner cyclability theorems.
+
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+In matching theory, matching-covered bipartite graphs decompose along tight cuts into \emph{braces}: connected balanced bipartite graphs $G = (A,B)$ on $2n \ge 4$ vertices in which every matching of size at most $2$ extends to a perfect matching (equivalently, $G \cong K_{2,2}$ when $n = 2$, and every pair of independent edges extends to a perfect matching when $n \ge 3$)~\cite{LovaszPlummer1986}. A simple cycle $C \subseteq G$ is \emph{conformal} if $G - V(C)$ admits a perfect matching, and $G$ is \emph{cycle-conformal} if every simple cycle of $G$ is conformal. Dalwadi, Shenvi Pause, Diwan, and Kothari~\cite{Dalwadi2025} recently characterized planar cycle-extendable graphs, and Gorsky and Kuske~\cite{GorskyKuske2026} studied non-planar cycle-conformal bipartite graphs, proving that $K_{3,3}$ is the unique $3$-regular cycle-conformal brace~\cite[Theorem~1.3]{GorskyKuske2026} and posing the following conjectures.
+
+\begin{conjecture}[Gorsky--Kuske~\cite{GorskyKuske2026}, Conjecture~1.4]\label{conj:gk}
+For every integer $\ell \ge 2$, $K_{\ell,\ell}$ is the unique $\ell$-regular cycle-conformal brace.
+\end{conjecture}
+
+\begin{conjecture}[Strong Gorsky--Kuske Conjecture~\cite{GorskyKuske2026}, Conjecture~1.5]\label{conj:strong-gk}
+Every cycle-conformal brace $G = (A,B)$ on $2n \ge 4$ vertices is isomorphic to $K_{n,n}$.
+\end{conjecture}
+
+Our main result proves Conjecture~\ref{conj:strong-gk}, and therefore Conjecture~\ref{conj:gk}.
+
+\begin{theorem}[Classification of Cycle-Conformal Braces]\label{thm:main}
+A finite simple balanced bipartite graph on $2n\ge4$ vertices is a cycle-conformal brace if and only if it is isomorphic to $K_{n,n}$.
+\end{theorem}
+
+\begin{corollary}\label{cor:regular}
+For every integer $\ell \ge 2$, $K_{\ell,\ell}$ is the unique $\ell$-regular cycle-conformal brace.
+\end{corollary}
+
+For the reverse implication, any matching in $K_{n,n}$ leaves two sets of unmatched vertices of equal size. Any bijection between them completes the matching. Deleting a cycle also leaves equal numbers on the two shores, and the remaining graph is again complete bipartite. The regular corollary follows because the degree of $K_{n,n}$ is $n$. We use the simple-graph brace convention of Gorsky and Kuske, which includes $C_4$ and starts at four vertices. We call a brace \emph{noncomplete} if it is not complete bipartite. Their definition requires $2$-connectivity, which follows here from Proposition~\ref{prop:brace-basic} for $n\ge3$ and from $G=C_4$ at $n=2$. The single edge is treated explicitly in Section~\ref{sec:tight}.
+
+\paragraph{Proof of the classification.}
+If a cycle contains every neighbour of a vertex $v$ while avoiding $v$, its deletion isolates $v$. Our aim in the high-degree case is to apply this observation to a minimum-degree vertex. Write $\delta=\delta(G)$. When $\delta\ge4$, the main difficulty is proving $\kappa(G)\ge\delta$. Two paths routed on opposite sides of a minimum cut can be joined to form a cycle. A perfect matching after deleting that cycle forces an exact equality between the two colour counts on each remaining side. Varying the path ends makes these equalities incompatible at a mixed cut. For a cut in one colour class, an additional argument on a smallest component of a minimum cut eliminates the final case $\kappa(G)=\delta-1$. Watkins and Mesner's Theorem~1 applied in $G-v$ then forces completeness.
+
+When a degree-three vertex exists, the fan argument in Section~\ref{sec:main-proof} forces every neighbour of such a vertex to have degree three. Connectedness and the cubic-brace theorem~\cite[Theorem~1.3]{GorskyKuske2026} finish the classification. Section~\ref{sec:cubic} gives a second route through the cubic case, via Watkins and Mesner's Theorem~2, and characterizes the missed triples after deletion of any vertex of an irregular brace. A cubic bipartite splice characterization was announced earlier by Kothari~\cite{Kothari2022}. For the cubic case, an isolated-vertex witness for every prescribed $v$ was also announced by Maurya, Diwan and Kothari~\cite{Maurya2026}.
+
+\paragraph{Beyond braces.}
+Section~\ref{sec:tight} gives a gluing criterion for a matching-covered graph with a tight cut. For bipartite input this reduces recognition to the classification above and a fixed-terminal cycle problem. Section~\ref{sec:sharpness} determines the shortest obstruction, and its matching deficit, in complete bipartite graphs with a rectangle removed. The correspondence with the Lean development is recorded in Section~\ref{sec:lean}.
+
+\section{Preliminaries, Known Tools, and Cut Identities}\label{sec:prelim}
+
+All bipartite graphs $G = (A, B)$ are finite, simple, and balanced on $|A| = |B| = n$ vertices unless stated otherwise. For $S \subseteq V(G)$, let $N_G(S) := \{w \in V(G) \setminus S : \exists u \in S,\, uw \in E(G)\}$ denote its external neighborhood, and for $X \subseteq V(G)$ write $d_X(w) := |N_G(w) \cap X|$. Let $\delta(G)$ and $\kappa(G)$ denote the minimum degree and vertex connectivity of $G$. Following Watkins and Mesner~\cite{WatkinsMesner1967}, the \emph{cyclability} of a graph $H$ is defined by
+\[
+    \zeta(H) := \max\left\{\, m \in \{0, \dots, |V(H)|\} :
+    \begin{array}{l}
+        \text{every } X \subseteq V(H) \text{ with } 1 \le |X| \le m \\
+        \text{lies on a simple cycle of } H
+    \end{array}
+    \,\right\}.
+\]
+Thus $\zeta(H) = 0$ if some vertex lies on no simple cycle, and $\zeta(H) = |V(H)|$ whenever $H$ is Hamiltonian (and $|V(H)| \ge 3$). A simple path is specified by its distinct vertices; when we require a path to have at least two edges (an internal vertex), we state explicitly that it \emph{contains at least three vertices}.
+
+\subsection{Plummer Expansion, Connectivity Lifting, and Non-Cyclability}
+
+\begin{lemma}[Plummer's $+m$ Expansion Criterion~\cite{Plummer1980,Plummer1986}]\label{lem:plummer-exp}
+Let $G = (A, B)$ be an $m$-extendable connected balanced bipartite graph on $2n$ vertices ($m \ge 1$, $n \ge m + 1$). For every subset $S \subseteq A$ with $1 \le |S| \le n - m$,
+\[
+    |N_G(S)| \ge |S| + m,
+\]
+and symmetrically $|N_G(S)| \ge |S| + m$ for every $S \subseteq B$ with $1 \le |S| \le n - m$.
+\end{lemma}
+
+\begin{remark}[Downward Inheritance and Formalized Range $n \ge 2m - 1$]\label{rem:plummer-range}
+Plummer~\cite[Theorem~2.2]{Plummer1980} proves in full generality ($n \ge m + 1$) that every $m$-extendable graph is $(m - 1)$-extendable, driving the induction for Lemma~\ref{lem:plummer-exp}. Whenever $n \ge 2m - 1$, downward inheritance admits an elementary pigeonhole proof without circularity: fix any perfect matching $M_0$ of $G$ (which exists by $m$-extendability). Any $(m - 1)$-matching $M$ covers $2m - 2$ vertices and hence intersects at most $2m - 2$ edges of $M_0$; since $|M_0| = n \ge 2m - 1$, at least one edge $e_0 \in M_0$ is vertex-disjoint from $M$, and $M \cup \{e_0\}$ extends to a perfect matching by $m$-extendability. Every brace with $n \ge 3$ satisfies $n \ge 2(2) - 1$, and every application of Theorem~\ref{thm:conn-lifting} satisfies $n \ge \delta(G) \ge 2m \ge 2m - 1$. In our Lean~4 formalization (\texttt{Plummer.lean}), Lemma~\ref{lem:plummer-exp} is proved from first principles over this range $n \ge 2m - 1$.
+\end{remark}
+
+\begin{theorem}[Connectivity Lifting~\cite{Plummer1980,LovaszPlummer1986,LouYu2004}]\label{thm:conn-lifting}
+Let $m \ge 1$ and let $G = (A, B)$ be a connected $m$-extendable bipartite graph with $\delta(G) \ge 2m$. Then $\kappa(G) \ge 2m$.
+\end{theorem}
+
+\begin{proof}
+Suppose $T = T_A \sqcup T_B$ is a vertex cut with $|T| \le 2m - 1$, separating $G - T$ into components $D_1, \dots, D_r$ ($r \ge 2$) with $a_j := |D_j \cap A|$ and $b_j := |D_j \cap B|$. By $A \leftrightarrow B$ symmetry assume $|T_B| \le |T_A|$, so $|T_B| \le m - 1$ and $n \ge \delta(G) \ge 2m$. Each component meets both colour classes: a component contained in $A$ would give a vertex of degree at most $|T_B|<2m$. If $a_j=0$, any $b\in D_j\cap B$ satisfies $N_G(b) \subseteq T_A$, contradicting $\degG_G(b) \ge 2m > |T_A|$. If $a_{j_0} \ge n - m + 1$, picking $j_1 \neq j_0$ and $b \in D_{j_1} \cap B$ gives $N_G(b) \subseteq A \setminus (D_{j_0} \cap A)$, forcing $\degG_G(b) \le n - a_{j_0} \le m - 1 < 2m$. Thus $1 \le a_j \le n - m$ for every $j$. Lemma~\ref{lem:plummer-exp} applied to $D_j \cap A$ yields $b_j + |T_B| \ge |N_G(D_j \cap A)| \ge a_j + m$, so $b_j - a_j \ge m - |T_B| \ge 1$. Summing over $r \ge 2$ gives $|T_A| - |T_B| = \sum_{j=1}^r (b_j - a_j) \ge 2(m - |T_B|)$, hence $|T| = |T_A| + |T_B| \ge 2m$, a contradiction.
+\end{proof}
+
+\begin{proposition}[Minimum Degree and Connectivity of Braces]\label{prop:brace-basic}
+Let $G = (A, B)$ be a brace on $2n \ge 4$ vertices.
+\begin{enumerate}[label=(\arabic*)]
+    \item If $G$ is $2$-regular, then $G \cong K_{2,2}$.
+    \item If $n \ge 3$, then $\delta(G) \ge 3$ and $\kappa(G) \ge 3$.
+    \item If $\delta(G) \ge 4$, then $\kappa(G) \ge 4$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (2), $n \ge 3$ makes $G$ $2$-extendable, so Lemma~\ref{lem:plummer-exp} ($m = 2$) on any singleton $\{v\}$ gives $\degG_G(v) \ge 1 + 2 = 3$ (which immediately proves (1) as well). Suppose $T = T_A \sqcup T_B$ is a cut of size $\le 2$ with nonempty non-adjacent sides $D_1, D_2$, assuming $|T_B| \le |T_A|$ (so $|T_B| \le 1$, $|T_A| \le 2$). Since $\delta(G) \ge 3 > |T_A|, |T_B|$, both $D_1$ and $D_2$ meet both $A$ and $B$. For each $j \in \{1, 2\}$, any $b' \in D_{3-j} \cap B$ satisfies $|N_G(b')| \ge 3$ inside $A \setminus (D_j \cap A)$, so $1 \le |D_j \cap A| \le n - 3 \le n - 2$; Lemma~\ref{lem:plummer-exp} ($m = 2$) gives $|D_j \cap B| - |D_j \cap A| \ge 2 - |T_B|$, summing to $|T_A| - |T_B| \ge 4 - 2|T_B|$, i.e., $|T| \ge 4$, contradiction. Part (3) is Theorem~\ref{thm:conn-lifting} at $m = 2$ (noting $\delta(G) \ge 4 \implies n \ge 4 \ge 3$).
+\end{proof}
+
+\begin{lemma}[Neighborhood Non-Cyclability]\label{lem:non-cyclable}
+If $G$ is a cycle-conformal bipartite graph and $v \in V(G)$, then no simple cycle $C \subseteq G - v$ contains $N_G(v)$.
+\end{lemma}
+
+\begin{proof}
+If $N_G(v) \subseteq V(C)$ for a simple cycle $C \subseteq G - v$, then $v$ is isolated in $G - V(C)$, so $G - V(C)$ has no perfect matching.
+\end{proof}
+
+\subsection{Internal \texorpdfstring{$4$}{4}-Connectivity of Braces}
+
+A known structural property of braces is that they are internally $4$-connected (see Thomas and Whalen~\cite{ThomasWhalen2016}): every $3$-cut of a brace on at least $8$ vertices is trivial, isolating a single vertex of degree $3$. For completeness and exact alignment with our formalization, we include the short proof for $n \ge 4$.
+
+\begin{theorem}[Internal $4$-Connectivity of Braces~\cite{ThomasWhalen2016}]\label{thm:3cut-triv}
+Let $G = (A, B)$ be a brace on $2n \ge 8$ vertices ($n \ge 4$). Suppose $W$ is a $3$-element vertex set partitioning $V(G) \setminus W = D \sqcup R$ with $D \neq \emptyset$, $R \neq \emptyset$, and $E(D, R) = \emptyset$. Then:
+\begin{enumerate}[label=(\arabic*)]
+    \item $W$ is one-sided ($W \subseteq A$ or $W \subseteq B$);
+    \item if $W \subseteq A$, there exists $b_0 \in B$ with $N_G(b_0) = W$ such that $D = \{b_0\}$ or $R = \{b_0\}$ (and symmetrically $a_0 \in A$ when $W \subseteq B$).
+\end{enumerate}
+In particular, no $3$-cut of $G$ separates $V(G) \setminus W$ into two non-adjacent sets $D, R$ both of size at least $2$.
+\end{theorem}
+
+\begin{proof}
+Write $w_A := |W \cap A|$ and $w_B := |W \cap B|$ ($w_A + w_B = 3$). By Proposition~\ref{prop:brace-basic}(2), $\delta(G) \ge 3$. Whenever $w_A \le 2$, any nonempty $X \in \{D, R\}$ must meet $A$ (otherwise any $b \in X \cap B$ satisfies $N_G(b) \subseteq W \cap A$, contradicting $\delta(G) \ge 3 > w_A$), and symmetrically $w_B \le 2$ forces $X \cap B \neq \emptyset$. If $W$ were mixed ($w_A, w_B \in \{1, 2\}$), both $D$ and $R$ would meet both $A$ and $B$. Any $b_R \in R \cap B$ has $N_G(b_R) \subseteq A \setminus (D \cap A)$ of size $\ge 3$, so $1 \le |D \cap A| \le n - 3 \le n - 2$ and likewise $1 \le |R \cap A| \le n - 2$. Lemma~\ref{lem:plummer-exp} ($m = 2$) on $D \cap A$ and $R \cap A$ yields $|D \cap B| - |D \cap A| \ge 2 - w_B$ and $|R \cap B| - |R \cap A| \ge 2 - w_B$, summing to $w_A - w_B \ge 4 - 2w_B$, i.e., $w_A + w_B \ge 4 > 3$, contradiction. Thus $W$ is one-sided.
+
+Assume $W \subseteq A$ ($w_A = 3, w_B = 0$). If both $D \cap A$ and $R \cap A$ were nonempty, $|D \cap A| + |R \cap A| = n - 3$ would force $|D \cap A|, |R \cap A| \le n - 4 \le n - 2$, so Lemma~\ref{lem:plummer-exp} ($m = 2$) on both parts would give $3 = w_A - w_B \ge 2 + 2 = 4$, impossible. Hence one of $D \cap A$ or $R \cap A$ is empty, say $D \subseteq B$. If $|D| \ge 2$, picking two distinct vertices $b_0, b_1 \in D \subseteq B$ ($2 \le n - 2$ since $n \ge 4$) and applying Lemma~\ref{lem:plummer-exp} ($m = 2$) gives $|N_G(\{b_0, b_1\})| \ge 4 > |W|$ inside $W$, contradiction. Hence $D = \{b_0\}$, and $\degG_G(b_0) \ge 3 = |W|$ with $N_G(b_0) \subseteq W$ forces $N_G(b_0) = W$. The case $W \subseteq B$ is symmetric.
+\end{proof}
+
+\subsection{General Cut-Crossing and Cut-Balance Identities}
+
+Counting cycle edges at the two colour classes gives two identities. The first also yields a necessary and sufficient condition for a \emph{single} cycle to be conformal.
+
+\begin{proposition}[Cut-Crossing and Cut-Balance Identities]\label{prop:cut-identities}
+Let $G = (A, B)$ be any balanced bipartite graph and let $C \subseteq G$ be a simple cycle.
+\begin{enumerate}[label=(\arabic*)]
+    \item \emph{(Cut-Crossing Identity)} For any $S \subseteq A$ with $T := N_G(S) \subseteq B$ and $F := E(T, A \setminus S)$,
+    \[
+        2\bigl(|V(C) \cap T| - |V(C) \cap S|\bigr) = |E(C) \cap F|.
+    \]
+    The cycle $C$ is conformal if and only if $|E(C)\cap F|\le2(|T|-|S|)$ for every $S\subseteq A$.
+    \item \emph{(Cut-Balance Identity)} Let $D_1, T \subseteq V(G)$ be disjoint with $N_G(D_1) \subseteq T$, and write $e_1(C) := |E(C) \cap E(T \cap A, D_1 \cap B)|$ and $f_1(C) := |E(C) \cap E(T \cap B, D_1 \cap A)|$. Then
+    \[
+        2|V(C) \cap D_1 \cap B| + f_1(C) = 2|V(C) \cap D_1 \cap A| + e_1(C).
+    \]
+    If moreover $C$ is conformal and $T\subseteq V(C)$, then
+    \[
+        2|D_1 \cap B| + f_1(C) = 2|D_1 \cap A| + e_1(C).
+    \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (1), every vertex of $C$ has degree $2$ in $C$, and $S \subseteq A$ and $T \subseteq B$ are independent sets with $N_G(S) \subseteq T$. Counting edges of $C$ incident to $T$ splits them into $E(C) \cap E(T, S)$ (whose size is $2|V(C) \cap S|$) and $E(C) \cap F$, giving $2|V(C) \cap T| = 2|V(C) \cap S| + |E(C) \cap F|$. When $C$ is conformal, Hall's condition in $G - V(C)$ on $S \setminus V(C)$ gives $|T \setminus V(C)| \ge |S \setminus V(C)|$, which rearranges to $|V(C) \cap T| - |V(C) \cap S| \le |T| - |S|$.
+
+Conversely, assume all the crossing inequalities and take $S\subseteq A\setminus V(C)$. The identity gives $|E(C)\cap F|=2|T\cap V(C)|$, so $|T\setminus V(C)|\ge |S|$. This is Hall's inequality in the residual graph, whose two shores have equal size. Thus it has a perfect matching.
+
+For (2), counting edges of $C$ incident to $D_1 \cap A$ and $D_1 \cap B$ gives $2|V(C) \cap D_1 \cap A| = |E(C) \cap E(D_1 \cap A, D_1 \cap B)| + f_1(C)$ and $2|V(C) \cap D_1 \cap B| = |E(C) \cap E(D_1 \cap A, D_1 \cap B)| + e_1(C)$; eliminating $|E(C) \cap E(D_1 \cap A, D_1 \cap B)|$ gives the first equality. When $C$ is conformal and $T \subseteq V(C)$, we have $N_G(D_1 \setminus V(C)) \subseteq V(C)$, so any perfect matching of $G - V(C)$ matches $(D_1 \setminus V(C)) \cap A$ bijectively onto $(D_1 \setminus V(C)) \cap B$; adding $2|(D_1 \setminus V(C)) \cap A| = 2|(D_1 \setminus V(C)) \cap B|$ gives the second equality.
+\end{proof}
+
+\section{Menger Routing, Degree-Constrained Partitioning, and Cut-Path Tools}\label{sec:tools}
+
+\subsection{Constructive Menger and Fan Rerouting}
+
+\begin{theorem}[Menger's Theorem and Fan Routing~\cite{Goring2000}]\label{thm:menger}
+Let $H$ be a finite simple graph.
+\begin{enumerate}[label=(\arabic*)]
+    \item \emph{(Set Menger)} For $A_0, B_0 \subseteq V(H)$ and $t \ge 0$, either there exists an $(A_0, B_0)$-separator $U \subseteq V(H)$ of size $|U| < t$, or there exist $t$ pairwise vertex-disjoint simple $A_0$--$B_0$ paths.
+    \item \emph{(Two-Terminal Internally Disjoint Paths)} If $x, y \in V(H)$ are distinct nonadjacent vertices connected by a path in $H$, and no vertex $z \in V(H) \setminus \{x, y\}$ separates $x$ from $y$ in $H$ (equivalently, no set $U \subseteq V(H) \setminus \{x, y\}$ of size $|U| < 2$ separates $x$ from $y$), then $H$ contains two internally vertex-disjoint simple $x$--$y$ paths, and hence a simple cycle passing through $\{x, y\}$.
+    \item \emph{(Fan Menger)} For $w \in V(H)$, $Q \subseteq V(H) \setminus \{w\}$, and $s \ge 1$, either there exists a $(w, Q)$-fan consisting of $s$ simple paths from $w$ to $s$ distinct vertices of $Q$ pairwise sharing only $w$ and meeting $Q$ only at their endpoints, or there exists $U \subseteq V(H) \setminus \{w\}$ with $|U| < s$ separating $w$ from $Q$.
+    \item \emph{(Cycle Fan Rerouting)} Let $C \subseteq H$ be a simple cycle, let $Q_0 \subseteq V(C)$ be a set of $s \ge 1$ protected vertices, and let $w \in V(H) \setminus V(C)$. If there exists an $(s + 1)$-fan from $w$ to $V(C)$, then there exists a simple cycle $C' \subseteq H$ containing $Q_0 \cup \{w\}$ together with the endpoints of the two fan rays used to reroute $C$.
+\end{enumerate}
+\end{theorem}
+
+Part~(2) follows immediately from Part~(1) applied to $A_0 := N_H(x)$ and $B_0 := N_H(y)$ in $H - \{x, y\}$, and Part~(3) follows by applying Part~(1) to $N_H(w)$ and $Q$ in $H - w$. In Part~(4), the $s$ protected vertices of $Q_0$ divide $C$ into $s$ edge-disjoint closed arcs; by the pigeonhole principle, the $s + 1$ distinct landing points of the $(s + 1)$-fan force two rays to meet the same closed arc, and replacing the sub-arc between their landing points by those two rays through $w$ preserves all of $Q_0$ while absorbing $w$. In \texttt{Menger.lean}, all four parts of Theorem~\ref{thm:menger} are proved constructively from first principles using G\"oring's short proof~\cite{Goring2000}.
+
+\subsection{Sharp General Degree-Constrained Partition Lemma}
+
+To split a separator $T$ into two subsets with controlled internal and one-sided degrees, we use the following general partition lemma. Note that it applies to \emph{arbitrary} finite simple graphs, requires no $E(C_1, C_2) = \emptyset$ condition, imposes the degree bound only on vertices of $T$, holds for every integer $b \ge 0$, and is sharp.
+
+\begin{lemma}[Sharp Degree-Constrained Partition Lemma]\label{lem:partition-general}
+Let $G = (V, E)$ be any finite simple graph, let $V = C_1 \sqcup C_2 \sqcup T$ be any vertex partition with $|T| = k$, and let $b \ge 0$ be an integer. Suppose that
+\[
+    \degG_G(w) \ge k + 2b \qquad \text{for every } w \in T.
+\]
+Then there exists a partition $T = M_1 \sqcup M_2$ such that
+\begin{align}
+    d_{C_1}(w) + d_{M_1}(w) &\ge |M_1| + b \qquad \text{for every } w \in M_1, \label{eq:part-1}\\
+    d_{C_2}(w) + d_{M_2}(w) &\ge |M_2| + b \qquad \text{for every } w \in M_2. \label{eq:part-2}
+\end{align}
+Moreover, the threshold $k + 2b$ is sharp: for every $k \ge 1$ and $b \ge 0$, there exists a finite simple graph $G$ with partition $V = C_1 \sqcup C_2 \sqcup T$, $|T| = k$, $E(C_1, C_2) = \emptyset$, and $\degG_G(w) = k + 2b - 1$ for every $w \in T$, for which no partition $T = M_1 \sqcup M_2$ satisfies~\eqref{eq:part-1}--\eqref{eq:part-2}.
+\end{lemma}
+
+\begin{proof}
+For any subset $M_1 \subseteq T$, set $M_2 := T \setminus M_1$, $m_1 := |M_1|$, $m_2 := |M_2| = k - m_1$, and define the nonnegative integer potential
+\begin{align*}
+    \Phi(M_1) &:= 2\sum_{x \in M_1} d_{C_1}(x) + 2|E(G[M_1])| + 2\sum_{y \in M_2} d_{C_2}(y) + 2|E(G[M_2])| \\
+              &\qquad + \Bigl(k^2 - m_1(m_1 - 1) - m_2(m_2 - 1)\Bigr).
+\end{align*}
+Choose $M_1 \subseteq T$ maximizing $\Phi(M_1)$. For any $w \in M_1$, moving $w$ to $M_2$ ($M_1' := M_1 \setminus \{w\}$, $M_2' := M_2 \cup \{w\}$) changes $\Phi$ by
+\begin{equation}\label{eq:delta-phi}
+    \Phi(M_1') - \Phi(M_1) = 2\bigl(d_{C_2}(w) + d_{M_2}(w)\bigr) - 2\bigl(d_{C_1}(w) + d_{M_1}(w)\bigr) + 2(m_1 - 1) - 2m_2.
+\end{equation}
+Since $\Phi(M_1') \le \Phi(M_1)$, we obtain $d_{C_2}(w) + d_{M_2}(w) \le d_{C_1}(w) + d_{M_1}(w) - m_1 + m_2 + 1$. Because $V = C_1 \sqcup C_2 \sqcup M_1 \sqcup M_2$ and $G$ is simple, $d_{C_1}(w) + d_{M_1}(w) + d_{C_2}(w) + d_{M_2}(w) = \degG_G(w) \ge k + 2b$. Adding the two inequalities and substituting $m_1 + m_2 = k$ yields
+\[
+    2\bigl(d_{C_1}(w) + d_{M_1}(w)\bigr) \ge (k + 2b) + m_1 - m_2 - 1 = 2m_1 + 2b - 1.
+\]
+Since the left-hand side is an even integer, it must satisfy $2(d_{C_1}(w) + d_{M_1}(w)) \ge 2m_1 + 2b$, i.e., $d_{C_1}(w) + d_{M_1}(w) \ge m_1 + b$. Moving any $w \in M_2$ to $M_1$ symmetrically yields~\eqref{eq:part-2}.
+
+For sharpness, fix $k \ge 1$ and $b \ge 0$ and take $V = C_1 \sqcup C_2 \sqcup T$ with $|C_1| = b$, $|C_2| = b$, $|T| = k$. Make $G[T] \cong K_k$, join every vertex of $T$ to every vertex of $C_1 \sqcup C_2$, and place no edges inside $C_1$, inside $C_2$, or between $C_1$ and $C_2$. Then every $w \in T$ has $\degG_G(w) = (k - 1) + 2b = k + 2b - 1$. Yet for any partition $T = M_1 \sqcup M_2$, since $k \ge 1$, at least one side is nonempty—say $w \in M_1$—and $d_{C_1}(w) + d_{M_1}(w) = b + (|M_1| - 1) = |M_1| + b - 1 < |M_1| + b$.
+\end{proof}
+
+\begin{remark}[Literature Context and Constructive Local Improvement]\label{rem:partition-lit}
+Lemma~\ref{lem:partition-general} belongs to the classical family of degree-constrained vertex partitioning theorems initiated by Lov\'asz~\cite{Lovasz1966}, generalized to vertex-dependent degree budgets by Borodin and Kostochka~\cite[Lemma~$2'$]{BorodinKostochka1977}, and extended to hypergraphs by Schweser and Stiebitz~\cite{SchweserStiebitz2021}. Indeed, passing to the complement $H := \overline{G[T]}$ rewrites $d_{M_i}(w) = |M_i| - 1 - d_H(w, M_i)$, so~\eqref{eq:part-1}--\eqref{eq:part-2} become $d_H(w, M_i) \le f_i(w) := d_{C_i}(w) - b - 1$, where the condition $\degG_G(w) \ge k + 2b$ is precisely $f_1(w) + f_2(w) \ge \degG_H(w) - 1$. Furthermore, the potential proof yields a greedy local-improvement procedure with a polynomial move count: whenever $w \in M_1$ violates~\eqref{eq:part-1}, we have $d_{C_1}(w) + d_{M_1}(w) \le m_1 + b - 1$ and hence $d_{C_2}(w) + d_{M_2}(w) \ge m_2 + b + 1$, so by~\eqref{eq:delta-phi} moving $w$ to $M_2$ increases $\Phi$ by $\Delta\Phi \ge 2$; since $0 \le \Phi \le 2k|V| + k^2$, greedy single-vertex moves terminate after at most $O(k|V|)$ moves (with total runtime also depending on maintaining or recomputing degrees). Both Lemma~\ref{lem:partition-general} and its sharpness construction are formalized in \texttt{Extensions.lean} (\texttt{SGraph.partition\_lemma\_general}, \texttt{SGraph.partition\_lemma\_sharp}); the informal move-count observation above is not formalized in Lean.
+\end{remark}
+
+\subsection{Parity-Swap Routing, Two-Side Gluing, and \texorpdfstring{$k$}{k}-Cut Path Extension}
+
+\begin{lemma}[Parity-Swap Simple-Cycle Obstruction]\label{lem:parity-swap}
+Let $G = (A, B)$ be a bipartite graph and let $W = W_A \sqcup W_B \subseteq V(G)$ have size $k = |W| \ge 3$. Suppose $D_1, \dots, D_k \subseteq V(G) \setminus W$ are pairwise disjoint induced connected subgraphs such that:
+\begin{enumerate}[label=(\roman*)]
+    \item every vertex $w \in W$ has a neighbor in $D_j$ for every $j \in \{1, \dots, k\}$; and
+    \item $N_G(D_1) \subseteq W$.
+\end{enumerate}
+Let $a_1 := |D_1 \cap A|$ and $b_1 := |D_1 \cap B|$. Then:
+\begin{enumerate}[label=(\alph*)]
+    \item For any cyclic ordering $(z_0, z_1, \dots, z_{k-1})$ of $W$, there exists a simple cycle $C \subseteq G$ of length $|V(C)| \ge 2k$ such that $W \subseteq V(C)$, $V(C) \cap D_{j+1} = V(Q_j)$ where $Q_j$ is a simple $(u_j, v_j)$-path inside $D_{j+1}$ ($z_j u_j, v_j z_{j+1 \bmod k} \in E(G)$), and $N_G(D_1 \setminus V(C)) \subseteq V(C)$.
+    \item If $G$ is cycle-conformal, then ordering $z_0, z_1 \in W_A$ forces $b_1 = a_1 + 1$, ordering $z_0, z_1 \in W_B$ forces $a_1 = b_1 + 1$, and ordering $z_0 \in W_A, z_1 \in W_B$ forces $a_1 = b_1$. In particular, no mixed set ($|W_A|, |W_B| \ge 1, |W| \ge 3$) satisfies (i)--(ii), and no balanced piece ($a_1 = b_1$) with $|W_A| \ge 2$ or $|W_B| \ge 2$ satisfies (i)--(ii).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (a), join each $z_j$ to $z_{j+1 \bmod k}$ via a simple path $Q_j$ inside the connected subgraph $G[D_{j+1}]$ between neighbors $u_j, v_j \in D_{j+1}$ of $z_j$ and $z_{j+1 \bmod k}$. Pairwise disjointness of $W, D_1, \dots, D_k$ guarantees that the resulting closed walk has no repeated vertices and is therefore a simple cycle $C$ of length $\ge 2k \ge 6$, with $N_G(D_1 \setminus V(C)) \subseteq V(Q_0) \cup W \subseteq V(C)$. For (b), any perfect matching of $G - V(C)$ must match $(D_1 \setminus V(C)) \cap A$ onto $(D_1 \setminus V(C)) \cap B$, forcing $b_1 - a_1 = |V(Q_0) \cap B| - |V(Q_0) \cap A| \in \{+1, -1, 0\}$ according to the color classes of $z_0, z_1$ (since $Q_0$ alternates between $A$ and $B$). When $W$ is mixed and $|W| \ge 3$, either $|W_A| \ge 2$ or $|W_B| \ge 2$, so choosing $(z_0, z_1)$ once in opposite parts and once in the same part gives incompatible values for $b_1 - a_1$.
+\end{proof}
+
+\begin{lemma}[Two-Side Cycle Gluing Balance]\label{lem:glue}
+Let $G = (A, B)$ be cycle-conformal with $C_1 \sqcup C_2 \sqcup T = V(G)$ and $E(C_1, C_2) = \emptyset$. Suppose $S_1, S_2 \subseteq T$ satisfy $S_1 \cup S_2 = T$ and $S_1 \cap S_2 = \{x, y\}$ ($x \neq y$). Suppose $P_1$ is a simple $x$--$y$ path in $G[C_1 \cup S_1]$ containing at least three vertices and visiting all of $S_1$, and $P_2$ is a simple $x$--$y$ path in $G[C_2 \cup S_2]$ containing at least three vertices and visiting all of $S_2$. Then:
+\begin{enumerate}[label=(\arabic*)]
+    \item if $x, y \in A$, then $|C_1 \cap B| + |S_1 \cap B| + 1 = |C_1 \cap A| + |S_1 \cap A|$;
+    \item if $x, y \in B$, then $|C_1 \cap A| + |S_1 \cap A| + 1 = |C_1 \cap B| + |S_1 \cap B|$;
+    \item if $x$ and $y$ lie in opposite parts of $(A, B)$, then $|C_1 \cap A| + |S_1 \cap A| = |C_1 \cap B| + |S_1 \cap B|$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Because $P_1$ and $P_2$ each contain at least three vertices and meet only at $\{x, y\}$, concatenating $P_1$ with the reversal of $P_2$ forms a simple cycle $C \subseteq G$ of length $\ge 4$ with $V(C) \cap (C_1 \cup S_1) = V(P_1)$ and $T \subseteq V(C)$. Hence $N_G(C_1 \setminus V(P_1)) \subseteq V(C)$. Since $C$ is conformal, $|(C_1 \setminus V(P_1)) \cap A| = |(C_1 \setminus V(P_1)) \cap B|$, so $|(C_1 \cup S_1) \cap A| - |(C_1 \cup S_1) \cap B| = |V(P_1) \cap A| - |V(P_1) \cap B| \in \{+1, -1, 0\}$ according to the color classes of the endpoints $x, y$ of the alternating simple path $P_1$.
+\end{proof}
+
+\begin{theorem}[$k$-Cut Path Extension]\label{thm:path-ext}
+Let $G = (A, B)$ satisfy $\kappa(G) \ge k \ge 4$. Suppose $D \sqcup D_{\mathrm{other}} \sqcup T = V(G)$ with $|T| = k$, $D_{\mathrm{other}} \neq \emptyset$, $E(D, D_{\mathrm{other}}) = \emptyset$, $|D| \ge k + 1$, and every $t \in T$ has a neighbor in every connected component of $G[D]$. Let $S \subseteq T$ satisfy $|S| \ge 3$ and fix distinct $x, y \in S$. If
+\[
+    d_D(w) + d_S(w) \ge |S| - 1 \qquad \text{for every } w \in S \setminus \{x, y\},
+\]
+then there exists a simple $x$--$y$ path in $G[D \cup S]$ containing at least three vertices and visiting every vertex of $S$.
+\end{theorem}
+
+\begin{proof}
+Work in $H := G[D \cup S]$, and form $H_z$ by adjoining a dummy apex vertex $z$ adjacent precisely to $\{x, y\}$. Any simple cycle $C_z \subseteq H_z$ passing through $z$ and $Q \subseteq S \setminus \{x, y\}$ deletes $z$ to yield a simple $x$--$y$ path in $H$ containing $\{x, y\} \cup Q$ (which contains at least three vertices whenever $C_z$ has length $\ge 4$, in particular once $Q \neq \emptyset$ or via a vertex in $D$).
+
+First note that since $|D| \ge k + 1 \ge 1$, $G[D]$ has at least one connected component $D_0$. (We do \emph{not} require $G[D]$ to be connected.) By hypothesis, both $x$ and $y$ have neighbors in $D_0$, so there exists a simple $x$--$y$ ear $P_0$ whose internal vertices lie in $D_0$ (hence $P_0$ contains at least three vertices); closing $P_0$ via $z$ produces an initial simple cycle $C_0 \subseteq H_z$ visiting $\{z, x, y\}$.
+
+Inductively, for $s = 0, \dots, |S| - 3$, suppose we have a simple cycle $C \subseteq H_z$ visiting $\{z\} \cup Q_H$, where $Q_H = \{x, y\} \cup Q \subseteq S$ has size $s + 2$, and fix $w \in S \setminus Q_H$. If $w \in V(C)$, we retain the current cycle $C$ and enlarge the protected set from $Q_H$ to $Q_H \cup \{w\}$. Otherwise ($w \notin V(C)$), we have $d_D(w) + d_S(w) \ge |S| - 1 \ge s + 2$, and we apply Fan Menger (Theorem~\ref{thm:menger}(3)) inside $H$ from $w$ to $V(C) \setminus \{z\}$ with target fan size $s + 2$:
+\begin{itemize}
+    \item If an $(s + 2)$-fan from $w$ to $V(C) \setminus \{z\}$ exists in $H$, its $s + 2$ rays hit $s + 2$ distinct vertices of the simple $x$--$y$ path $C - z$. The $s + 2$ vertices of $Q_H$ (including the endpoints $x, y$) partition $C - z$ into $s + 1$ edge-disjoint closed intervals; by the pigeonhole principle, two rays meet the same closed interval, and rerouting $C - z$ along those two rays through $w$ yields a simple cycle $C' \subseteq H_z$ containing $\{z\} \cup Q_H \cup \{w\}$.
+    \item Otherwise, Theorem~\ref{thm:menger}(3) yields a separator $U \subseteq (D \cup S) \setminus \{w\}$ with $|U| \le s + 1$ blocking all paths from $w$ to $V(C) \setminus \{z\}$ in $H$. Let $D_1'$ be the connected component of $w$ in $H - U$, and set $D_2' := (D \cup S) \setminus (U \cup D_1')$. Since $Q_H \subseteq V(C) \setminus \{z\}$ is disjoint from $D_1'$, we have $Q_H \subseteq (U \cap S) \sqcup (S \cap D_2')$, so $|U \cap S| + |S \cap D_2'| \ge s + 2 > |U| = |U \cap D| + |U \cap S|$, forcing $|U \cap D| < |S \cap D_2'|$.
+    \begin{enumerate}[label=(\alph*)]
+        \item If $D_1' \cap D \neq \emptyset$, pick $u_0 \in D_1' \cap D$ and $v_0 \in D_{\mathrm{other}}$, and set $X := (U \cap D) \sqcup (T \setminus (S \cap D_2'))$. Then $|X| = |U \cap D| + k - |S \cap D_2'| < k$, and every walk in $G - X$ starting from $u_0$ stays inside $D_1'$ (since $E(D, D_{\mathrm{other}}) = \emptyset$, vertices of $T \setminus S$ lie in $X$, and any step into $S \setminus X = (S \cap D_2') \setminus X$ is blocked by $U$ because $u_0 \in D_1'$). Thus $X$ separates $u_0$ from $v_0$ with $|X| < k$, contradicting $\kappa(G) \ge k$.
+        \item If $D_1' \cap D = \emptyset$, then $D_1' \subseteq S$, so $N_G(w) \cap D \subseteq U \cap D$ and $N_G(w) \cap S = Y \sqcup (N_G(w) \cap U \cap S)$ where $Y := N_G(w) \cap S \cap D_1'$. Note that $|N_G(Y) \cap D| \ge |Y|$: otherwise $(T \setminus Y) \sqcup (N_G(Y) \cap D)$ would have size $< k$ and separate $D \setminus N_G(Y)$ (nonempty since $|D| \ge k + 1 > |Y| > |N_G(Y) \cap D|$) from $D_{\mathrm{other}} \cup Y$, contradicting $\kappa(G) \ge k$. Because $Y \subseteq D_1'$ and $D_1' \cap D = \emptyset$, we have $N_G(Y) \cap D \subseteq U \cap D$. Moreover, by bipartiteness, vertices in $N_G(Y) \cap D$ lie in the same color class as $w$ (opposite to $Y \subseteq N_G(w)$), so $N_G(Y) \cap D$ is disjoint from $N_G(w) \cap U \cap D$. Hence
+        \begin{align*}
+            s + 2 \le d_D(w) + d_S(w) &= |N_G(w) \cap U \cap D| + |Y| + |N_G(w) \cap U \cap S| \\
+                                      &\le |U \cap D| + |U \cap S| = |U| \le s + 1,
+        \end{align*}
+        a contradiction.
+    \end{enumerate}
+\end{itemize}
+Completing the induction through $s = |S| - 3$ and deleting $z$ yields the required simple $x$--$y$ path containing at least $|S| \ge 3$ vertices.
+\end{proof}
+
+\subsection{Atom One-Sided Cyclability Obstruction}
+
+Recall that a \emph{$k$-atom} $(C_1, T)$ of a graph $G$ with $\kappa(G) = k$ is a connected component $C_1$ of $G - T$ of minimum cardinality $|C_1|$ over all $k$-vertex-cuts $T$ of $G$~\cite{Watkins1970,Mader1971,Hamidoune1980}. Whenever $|C_1| \ge k + 1$, every nonempty subset $Y \subseteq T$ satisfies the \emph{strong $+1$ boundary expansion}
+\begin{equation}\label{eq:strong-atom-exp}
+    |N_G(Y) \cap C_1| \ge |Y| + 1:
+\end{equation}
+indeed, if $|N_G(Y) \cap C_1| \le |Y|$, then $X := (T \setminus Y) \sqcup (N_G(Y) \cap C_1)$ would have size $\le k$ and separate $C_1 \setminus N_G(Y)$ (nonempty since $|C_1| \ge k + 1 > |Y| \ge |N_G(Y) \cap C_1|$) from $V(G) \setminus (C_1 \cup T)$ (and $Y$), yielding a $k$-cut with a strictly smaller component inside $C_1 \setminus N_G(Y)$ (since $Y \neq \emptyset$ touches $C_1$, so $N_G(Y) \cap C_1 \neq \emptyset$), contradicting atom minimality of $C_1$. In particular, $d_{C_1}(t) \ge 2$ for every $t \in T$.
+
+\begin{theorem}[Atom One-Sided Cyclability Obstruction]\label{thm:atom-one-sided}
+Let $G = (A, B)$ be a cycle-conformal bipartite graph with $\kappa(G) = k \ge 4$, and let $(C_1, T)$ be a $k$-atom of $G$ with $T \subseteq B$, $|C_1| \ge k + 1$, and $|C_1 \cap A| = |C_1 \cap B| + c_1$ where $c_1 \ge 2$. Then there does not exist a sequence of $c_1 + 1$ distinct vertices $(x_0, x_1, \dots, x_{c_1})$ in $T$ satisfying
+\[
+    d_{C_1}(x_i) \ge i + 1 \qquad \text{for all } i \in \{2, \dots, c_1\}.
+\]
+\end{theorem}
+
+\begin{proof}
+Suppose such distinct vertices $x_0, \dots, x_{c_1} \in T \subseteq B$ exist ($c_1 + 1 \ge 3$). Set $H := G[C_1 \cup T]$ and $C_2 := V(G) \setminus (C_1 \cup T) \neq \emptyset$. Since $T \subseteq B$ is independent, $d_H(t) = d_{C_1}(t)$ for all $t \in T$.
+
+\emph{Claim:} No subset $U \subseteq V(H) \setminus \{w\}$ of size $|U| \le s$ can separate a vertex $w \in T$ having $d_{C_1}(w) \ge s + 1$ from an $s$-element set $Q \subseteq T \setminus \{w\}$ in $H$ whenever either $U \cap C_1 \neq \emptyset$ or some vertex of $C_1 \setminus U$ is unreachable from $w$ in $H - U$.
+
+\emph{Proof of Claim:} Let $D_1'$ be the connected component of $w$ in $H - U$ and $D_2' := V(H) \setminus (U \cup D_1')$. Because $d_{C_1}(w) \ge s + 1 > |U|$, we have $D_1' \cap C_1 \neq \emptyset$; fix $u_0 \in D_1' \cap C_1$. If $U \cap C_1 = \emptyset$, connectivity of $G[C_1]$ would make all of $C_1$ reachable from $u_0$ (hence from $w$) in $H - U$, contradicting the alternative hypothesis; thus there exists $v_C \in U \cap C_1$. Since $Q \cap D_1' = \emptyset$, we have $Q \subseteq (U \cap T) \sqcup (T \cap D_2')$, giving $|U \cap T| + |T \cap D_2'| \ge s \ge |U| = |U \cap C_1| + |U \cap T|$, hence $|U \cap C_1| \le |T \cap D_2'|$. Consequently $X_1 := (U \cap C_1) \sqcup (T \setminus (T \cap D_2'))$ has size $|X_1| \le k$ and separates $u_0 \in D_1' \cap C_1$ from $C_2$. Hence $|X_1| = k$ and the $X_1$-component of $u_0$ is contained in $C_1 \setminus \{v_C\}$, contradicting atom minimality of $C_1$. \hfill $\diamond$
+
+Now construct inductively, for $m = 0, \dots, c_1 - 1$, a simple cycle $C_m \subseteq H$ containing $Q_m := \{x_0, \dots, x_{m+1}\}$:
+\begin{itemize}
+    \item \emph{Base case ($m = 0$):} By~\eqref{eq:strong-atom-exp}, $d_{C_1}(x_0) \ge 2$ and $d_{C_1}(x_1) \ge 2$, so connectivity of $G[C_1]$ joins $x_0$ to $x_1$ in $H$; moreover, $x_0, x_1 \in T \subseteq B$ are distinct and nonadjacent in $H$. No single vertex $v \in V(H) \setminus \{x_0, x_1\}$ separates $x_0$ from $x_1$ in $H$: if $v \in T$, connectivity of $G[C_1]$ links $x_0$ and $x_1$ through $C_1$; if $v \in C_1$, the Claim with $s = 1$, $Q = \{x_1\}$, $w = x_0$, and $U = \{v\}$ yields a contradiction. Two-Terminal Menger (Theorem~\ref{thm:menger}(2)) therefore yields two internally vertex-disjoint simple $x_0$--$x_1$ paths in $H$, forming a simple cycle $C_0 \subseteq H$ through $\{x_0, x_1\}$.
+    \item \emph{Inductive step ($m \to m + 1$, $0 \le m \le c_1 - 2$):} Given a simple cycle $C_m \subseteq H$ covering the $s := m + 2$ protected vertices $Q_m = \{x_0, \dots, x_{m+1}\}$, set $w := x_{m+2}$. If $w \in V(C_m)$ we take $C_{m+1} := C_m$. Otherwise, we have $d_{C_1}(w) \ge m + 3 = s + 1$, and we apply Fan Menger (Theorem~\ref{thm:menger}(3)) from $w$ to $V(C_m)$ in $H$ requesting an $(s + 1)$-fan (i.e., an $(m + 3)$-fan). This fan cannot fail: any separator $U \subseteq V(H) \setminus \{w\}$ of size $|U| \le s$ separating $w$ from $V(C_m)$ separates $w$ from $Q_m \subseteq V(C_m)$, and since $C_m$ is a bipartite cycle in $G[C_1 \cup T]$ with $T \subseteq B$, $V(C_m)$ meets $C_1 \cap A$ (supplying either a vertex in $U \cap C_1$ or an unreachable vertex of $C_1 \setminus U$), contradicting the Claim. By Cycle Fan Rerouting (Theorem~\ref{thm:menger}(4)), because the $s = m + 2$ protected vertices of $Q_m$ divide $C_m$ into $s$ closed arcs and the $(s + 1)$-fan lands at $s + 1$ distinct vertices of $C_m$, two fan rays land in the same closed arc and reroute $C_m$ through $w$ without deleting any vertex of $Q_m$, giving $C_{m+1} \subseteq H$.
+\end{itemize}
+
+Let $C := C_{c_1 - 1} \subseteq H$, and let $q := |V(C) \cap T|$. Since $\{x_0, \dots, x_{c_1}\} \subseteq V(C) \cap T$, we have $q \ge c_1 + 1$ (note $C$ may also contain additional vertices of $T$). Because $C$ is balanced bipartite, $V(C) \cap A \subseteq C_1 \cap A$, and $V(C) \cap B = (V(C) \cap C_1 \cap B) \sqcup (V(C) \cap T)$, we have
+\[
+    |V(C) \cap C_1 \cap A| = |V(C) \cap A| = |V(C) \cap B| = |V(C) \cap C_1 \cap B| + q.
+\]
+Subtracting from $|C_1 \cap A| = |C_1 \cap B| + c_1$ yields
+\[
+    |(C_1 \setminus V(C)) \cap B| - |(C_1 \setminus V(C)) \cap A| = q - c_1 \ge 1.
+\]
+Yet every neighbor in $G - V(C)$ of $(C_1 \setminus V(C)) \cap B$ lies in $(C_1 \setminus V(C)) \cap A$ (because $E(C_1, C_2) = \emptyset$ and $T \subseteq B$ is independent). Thus $(C_1 \setminus V(C)) \cap B$ violates Hall's condition in $G - V(C)$, contradicting cycle-conformality.
+\end{proof}
+
+\section{Main Proof: The Complete-Bipartite-or-Cubic Dichotomy}\label{sec:main-proof}
+
+We now give the direct proof of Theorem~\ref{thm:main} via the dichotomy between complete bipartite and cubic graphs.
+
+\subsection{Minimum-Degree Closed-Piece Bounds and Cut Elimination Below \texorpdfstring{$\delta(G)$}{delta(G)}}
+
+\begin{lemma}[Closed-Piece Bounds under $\delta(G) \ge k + 1$]\label{lem:closed-piece}
+Let $G = (A, B)$ be a brace with $\delta := \delta(G) \ge 4$. Suppose $C_1 \sqcup C_2 \sqcup T = V(G)$ with $C_1 \neq \emptyset$, $C_2 \neq \emptyset$, $E(C_1, C_2) = \emptyset$, $|T| \le k$, and $k + 1 \le \delta$. Then $n \ge \delta + 1$, $|C_1| \ge k + 2$, and
+\begin{align*}
+    |C_1 \cap A| &\ge 3, & |C_1 \cap B| &\ge 3, \\
+    |C_1 \cap A| + \delta &\le n, & |C_1 \cap B| + \delta &\le n, \\
+    |C_1 \cap A| + 2 &\le |C_1 \cap B| + |T \cap B|, & |C_1 \cap B| + 2 &\le |C_1 \cap A| + |T \cap A|, \\
+    2\delta &\le |C_1| + |T|.
+\end{align*}
+\end{lemma}
+
+\begin{proof}
+Because $E(C_1, C_2) = \emptyset$ and $|T| \le k < \delta$, neither $C_1$ nor $C_2$ can be contained in $A$ or in $B$ (a vertex in a monochromatic side would have all $\ge \delta$ neighbors in $T$). Picking $b_2 \in C_2 \cap B$ gives $N_G(b_2) \subseteq A \setminus (C_1 \cap A)$ of size $\ge \delta$, so $|C_1 \cap A| + \delta \le n$ (hence $n \ge \delta + 1 \ge 5$), and symmetrically $|C_1 \cap B| + \delta \le n$. Likewise, picking $a_1 \in C_1 \cap A$ and $b_1 \in C_1 \cap B$ gives $|C_1| + |T| = (|C_1 \cap B| + |T \cap B|) + (|C_1 \cap A| + |T \cap A|) \ge 2\delta$, whence $|C_1| \ge 2\delta - k \ge k + 2$. Applying Lemma~\ref{lem:plummer-exp} ($m = 2$) to $C_1 \cap A$ (size $1 \le |C_1 \cap A| \le n - \delta \le n - 2$) gives $|C_1 \cap B| + |T \cap B| \ge |C_1 \cap A| + 2$, and symmetrically $|C_1 \cap A| + |T \cap A| \ge |C_1 \cap B| + 2$.
+
+Finally, if $|C_1 \cap A| \le 2$, any $b_1 \in C_1 \cap B$ forces $|T \cap A| \ge \delta - |C_1 \cap A|$, so $|T \cap B| \le k - |T \cap A| \le |C_1 \cap A| - 1$, while any $a_1 \in C_1 \cap A$ gives $|C_1 \cap B| \ge \delta - |T \cap B|$. Applying Lemma~\ref{lem:plummer-exp} ($m = 2$) to $C_1 \cap B$ then yields
+\[
+    |C_1 \cap A| + |T \cap A| \ge |C_1 \cap B| + 2 \ge \delta - |T \cap B| + 2,
+\]
+so $2 + |T| \ge |C_1 \cap A| + |T| \ge \delta + 2$, contradicting $|T| \le k \le \delta - 1$. Hence $|C_1 \cap A| \ge 3$, and symmetrically $|C_1 \cap B| \ge 3$.
+\end{proof}
+
+\begin{theorem}[No Mixed Minimum Cut Below $\delta(G)$]\label{thm:no-mixed}
+Let $G = (A, B)$ be a cycle-conformal brace with $\delta := \delta(G) \ge 4$. Then $G$ has no minimum $k$-cut $T = T_A \sqcup T_B$ with $4 \le k = \kappa(G) \le \delta - 1$ satisfying both $T_A \neq \emptyset$ and $T_B \neq \emptyset$.
+\end{theorem}
+
+\begin{proof}
+Suppose $T$ is a mixed minimum $k$-cut ($4 \le k \le \delta - 1$). Let $C_1$ be one connected component of $G - T$ and $C_2 := (V(G) \setminus T) \setminus C_1$. By Lemma~\ref{lem:closed-piece}, $|C_1|, |C_2| \ge k + 2 \ge k + 1$ and
+\begin{equation}\label{eq:mixed-bnd}
+    |C_1 \cap A| + 2 \le |C_1 \cap B| + |T_B|, \qquad |C_1 \cap B| + 2 \le |C_1 \cap A| + |T_A|.
+\end{equation}
+Minimality of $|T| = \kappa(G)$ ensures that every $t \in T$ touches every connected component of $G - T$. Hence Theorem~\ref{thm:path-ext} applies on both $C_1$ and $C_2$ for any $S_i \subseteq T$ with $|S_i| \ge 3$ and $d_{C_i}(w) + d_{S_i}(w) \ge |S_i| - 1$ on $S_i \setminus \{x, y\}$, while any $2$-element pair $\{x, y\} \subseteq T$ is joined by an ear path containing at least three vertices through a component of $G[C_i]$.
+
+Apply Lemma~\ref{lem:partition-general} with $b = 0$ (as $\degG_G(w) \ge \delta \ge k + 1 > k$ on $T$) to obtain $T = M_1 \sqcup M_2$ ($m := |M_1|$) with $d_{C_i}(w) + d_{M_i}(w) \ge |M_i|$ for all $w \in M_i$. Note that $m = 0$ ($M_2 = T$) is impossible: picking $a_0 \in T_A, b_0 \in T_B$ and gluing $S_1 = \{a_0, b_0\}, S_2 = T$ via Lemma~\ref{lem:glue}(3) yields $|C_1 \cap A| = |C_1 \cap B|$; since $|T_A| + |T_B| = k \ge 4$, one side has size $\ge 2$, and gluing a same-side pair via Lemma~\ref{lem:glue}(1) or~(2) shifts one side by $1$, contradiction. Symmetrically $m = k$ is impossible.
+\begin{itemize}
+    \item \emph{Case $m = 1$ ($M_1 = \{z_1\}$, $|M_2| = k - 1 \ge 3$):} If $d_{C_1}(z_1) \le 1$, then $d_{C_2}(z_1) + d_T(z_1) = \degG_G(z_1) - d_{C_1}(z_1) \ge \delta - 1 \ge k > k - 1$, absorbing $z_1$ into the $M_2 = T$ contradiction. Thus $d_{C_1}(z_1) \ge 2$, so Theorem~\ref{thm:path-ext} applies to $S_1 = \{z_1, x, y\}$ and $S_2 = M_2$ for any $x \neq y \in M_2$. If $M_2$ meets both $A$ and $B$, comparing an $(A, B)$-pair against a same-side pair (which exists since $|M_2| \ge 3$) via Lemma~\ref{lem:glue} shifts the balance equation by $1$, contradiction. Otherwise $M_2$ is monochromatic, say $M_2 \subseteq A$ and $z_1 \in B$ ($|T_B| = 1$); gluing any $x \neq y \in M_2$ via Lemma~\ref{lem:glue}(1) gives $|C_1 \cap B| + 2 = |C_1 \cap A| + 2$, i.e., $|C_1 \cap A| = |C_1 \cap B|$, contradicting~\eqref{eq:mixed-bnd} ($|C_1 \cap A| + 2 \le |C_1 \cap B| + 1$). Symmetrically $M_2 \subseteq B$ fails.
+    \item \emph{Case $m = k - 1$ ($M_2 = \{z_2\}$):} Symmetrically to $m = 1$, either $z_2$ absorbs into $M_1 = T$ or $d_{C_2}(z_2) \ge 2$, and gluing $S_1 = M_1$, $S_2 = \{z_2, x, y\}$ over $x \neq y \in M_1$ contradicts either mixedness of $M_1$ or~\eqref{eq:mixed-bnd}.
+    \item \emph{Case $2 \le m \le k - 2$:} For any $x \in M_1$ and $y \in M_2$, gluing $S_1 := M_1 \cup \{y\}$ and $S_2 := M_2 \cup \{x\}$ (both of size $\ge 3$) via Theorem~\ref{thm:path-ext} and Lemma~\ref{lem:glue} is valid. If $M_1$ meets both $A$ and $B$, fixing $y \in M_2$ and varying $x$ between $M_1 \cap A$ and $M_1 \cap B$ keeps $S_1$ fixed while changing the endpoint-parity relation in Lemma~\ref{lem:glue} by $1$, contradiction. If $M_2$ meets both $A$ and $B$, fixing $x \in M_1$ and varying $y$ between $M_2 \cap A$ and $M_2 \cap B$ changes $|S_1 \cap A| - |S_1 \cap B|$ by $2$ while changing the endpoint-parity relation by $1$, contradiction. Finally, if $M_1$ and $M_2$ are monochromatic on opposite sides, say $M_1 = T_A$ and $M_2 = T_B$, gluing $x \in M_1, y \in M_2$ via Lemma~\ref{lem:glue}(3) gives $|C_1 \cap A| + |T_A| = |C_1 \cap B| + 1$, contradicting~\eqref{eq:mixed-bnd}. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{theorem}[No One-Sided Minimum Cut at $k \le \delta(G) - 2$]\label{thm:no-1side-sub2}
+Let $G = (A, B)$ be a cycle-conformal brace with $\delta := \delta(G) \ge 4$. Then $G$ admits no one-sided minimum $k$-cut $T$ ($T \subseteq A$ or $T \subseteq B$) with $4 \le k = \kappa(G) \le \delta - 2$.
+\end{theorem}
+
+\begin{proof}
+By $A \leftrightarrow B$ symmetry assume $T \subseteq B$, and let $C_1$ be a component of $G - T$ and $C_2 := (V(G) \setminus T) \setminus C_1$. Because $\degG_G(w) \ge \delta \ge k + 2$ on $T$, Lemma~\ref{lem:partition-general} with $b = 1$ yields $T = M_1 \sqcup M_2$ ($m := |M_1|$) with $d_{C_i}(w) \ge |M_i| + 1$ for all $w \in M_i$ (as $T \subseteq B$ is independent). By Lemma~\ref{lem:glue}(2), gluing any $(S_1, S_2)$ at $x \neq y \in T$ gives
+\begin{equation}\label{eq:one-sided-inv}
+    |C_1 \cap A| + 1 = |C_1 \cap B| + |S_1|,
+\end{equation}
+while Lemma~\ref{lem:closed-piece} gives $|C_1 \cap B| + 2 \le |C_1 \cap A|$ and $|C_1 \cap A| + 2 \le |C_1 \cap B| + k$.
+\begin{itemize}
+    \item If $m = 0$ ($M_2 = T$), gluing an ear $S_1 = \{x, y\}$ with $S_2 = T$ gives $|C_1 \cap A| + 1 = |C_1 \cap B| + 2$, contradicting $|C_1 \cap B| + 2 \le |C_1 \cap A|$. Symmetrically $m = k$ contradicts $|C_1 \cap A| + 2 \le |C_1 \cap B| + k$.
+    \item If $m = 1$ ($M_1 = \{z_1\}$, $|M_2| = k - 1 \ge 3$): if $d_{C_1}(z_1) \le 1$, then $d_{C_2}(z_1) \ge \delta - 1 \ge k + 1 > k - 1$, reducing to $m = 0$. Otherwise $d_{C_1}(z_1) \ge 2$; picking $x \neq y \in M_2$, gluing $S_1 = \{z_1, x, y\}$ with $S_2 = M_2$ gives $|C_1 \cap A| + 1 = |C_1 \cap B| + 3$, whereas gluing the ear $S_1' = \{z_1, x\}$ with $S_2' = T$ (valid since every $w \in M_2 \setminus \{x\}$ has $d_{C_2}(w) \ge |M_2| + 1 = k > |T| - 1$) gives $|C_1 \cap A| + 1 = |C_1 \cap B| + 2$, contradiction. Symmetrically $m = k - 1$ fails.
+    \item If $2 \le m \le k - 2$, pick $x_1 \in M_1$ and distinct $x_2, y_2 \in M_2$. Gluing $S_1 = M_1 \cup \{x_2\}$ with $S_2 = M_2 \cup \{x_1\}$ gives $|C_1 \cap A| = |C_1 \cap B| + m$, whereas gluing $S_1' = M_1 \cup \{x_2, y_2\}$ (size $m + 2$, valid since every $w \in M_1$ satisfies $d_{C_1}(w) \ge m + 1 = |S_1'| - 1$) with $S_2' = M_2$ (ear if $|M_2| = 2$, Theorem~\ref{thm:path-ext} if $|M_2| \ge 3$) gives $|C_1 \cap A| = |C_1 \cap B| + m + 1$, contradiction. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{theorem}[Connectivity Equals Minimum Degree for $\delta(G) \ge 4$]\label{thm:kappa-eq-delta}
+Let $G = (A, B)$ be a cycle-conformal brace with $\delta := \delta(G) \ge 4$. Then $G$ has no vertex cut of size strictly less than $\delta$. In particular, if $G \neq K_{n,n}$, then $\kappa(G) = \delta$.
+\end{theorem}
+
+\begin{proof}
+By Proposition~\ref{prop:brace-basic}(3), $\kappa(G) \ge 4$. If $G$ had a vertex cut of size $< \delta - 1$, then taking a minimum $k$-cut would give $4 \le k = \kappa(G) \le \delta - 2$, ruled out by Theorems~\ref{thm:no-mixed} and~\ref{thm:no-1side-sub2}. Hence every vertex cut of $G$ has size at least $\delta - 1$. If $\delta = 4$, Proposition~\ref{prop:brace-basic}(3) already gives $\kappa(G) \ge 4 = \delta$.
+
+Suppose now that $\delta \ge 5$ and that $G$ admits a vertex cut of size $\delta - 1$, so $k := \kappa(G) = \delta - 1 \ge 4$. First apply Theorem~\ref{thm:no-mixed} at $k = \delta - 1$: $G$ has \emph{no} mixed minimum $(\delta - 1)$-cut. Next choose a global $(\delta - 1)$-atom $(C_1, T)$ of $G$ minimizing $|C_1|$ over all minimum $(\delta - 1)$-cuts of $G$, and set $C_2 := V(G) \setminus (C_1 \cup T)$. Because all mixed $(\delta - 1)$-cuts have already been excluded, the supporting cut $T$ of this global atom $(C_1, T)$ is necessarily one-sided; by $A \leftrightarrow B$ flip symmetry assume $T \subseteq B$.
+
+By Lemma~\ref{lem:closed-piece}, $|C_1|, |C_2| \ge k + 2 \ge k + 1$ and $c_1 := |C_1 \cap A| - |C_1 \cap B|$ satisfies $2 \le c_1 \le k - 2$. Since $T \subseteq B$ is independent and $\degG_G(w) = d_{C_1}(w) + d_{C_2}(w) \ge \delta = k + 1 > k$ on $T$, Lemma~\ref{lem:partition-general} ($b = 0$) produces $T = M_1 \sqcup M_2$ ($m := |M_1|$) with $d_{C_i}(w) \ge |M_i|$ for all $w \in M_i$. By Lemma~\ref{lem:glue}(2), gluing any $(S_1, S_2)$ at $x \neq y \in T$ enforces $|S_1| = c_1 + 1$.
+\begin{itemize}
+    \item If $m = 0$ ($M_2 = T$), gluing an ear $S_1 = \{x, y\}$ with $S_2 = T$ gives $c_1 + 1 = 2$, contradicting $c_1 \ge 2$. If $m = k$ ($M_1 = T$), gluing $S_1 = T$ with an ear $S_2 = \{x, y\}$ gives $c_1 + 1 = k$, contradicting $c_1 \le k - 2$. Thus $1 \le m \le k - 1$. Picking $x \in M_1, y \in M_2$ and gluing $S_1 = M_1 \cup \{y\}$ (size $m + 1$) with $S_2 = M_2 \cup \{x\}$ (size $k - m + 1$, via an ear if $|M_i| = 1$ and Theorem~\ref{thm:path-ext} if $|M_i| \ge 2$) gives $c_1 + 1 = m + 1$, pinning $m = c_1$. In particular, $|M_1| = c_1 \ge 2$ and $|M_2| = k - c_1 \ge 2$.
+\end{itemize}
+Now split on whether some vertex of $T$ sends at least $c_1 + 1$ edges into $C_1$:
+\begin{itemize}
+    \item \emph{Case 1: there exists $z \in T$ with $d_{C_1}(z) \ge c_1 + 1$.} Fix any $y_0 \in M_2$ (nonempty since $|M_2| \ge 2$) and define a sequence $(x_0, x_1, \dots, x_{c_1})$ of vertices in $T$ by
+    \[
+        (x_0, \dots, x_{c_1}) =
+        \begin{cases}
+            \bigl(y_0,\ \text{an enumeration of } M_1 \setminus \{z\},\ z\bigr), & z \in M_1, \\[2mm]
+            \bigl(\text{an enumeration of } M_1,\ z\bigr), & z \in M_2.
+        \end{cases}
+    \]
+    Let us verify the hypotheses of Theorem~\ref{thm:atom-one-sided}:
+    \begin{enumerate}[label=(\roman*)]
+        \item \emph{Length and distinctness:} When $z \in M_1$, since $y_0 \in M_2$ is disjoint from $M_1$ and $z$ is omitted from the middle block of size $|M_1| - 1 = c_1 - 1$, the list has length $1 + (c_1 - 1) + 1 = c_1 + 1$ with pairwise distinct entries in $T$. When $z \in M_2$, since $z \notin M_1$, the list again has length $c_1 + 1$ with pairwise distinct entries in $T$.
+        \item \emph{Indexed degree bounds:} For every $i \in \{2, \dots, c_1 - 1\}$, in both cases $x_i$ lies in $M_1$ (when $z \in M_1$, $x_0 = y_0$ and $x_1, \dots, x_{c_1-1} \in M_1 \setminus \{z\}$; when $z \in M_2$, $x_0, \dots, x_{c_1-1} \in M_1$), so $d_{C_1}(x_i) \ge |M_1| = c_1 \ge i + 1$. For $i = c_1$, $d_{C_1}(x_{c_1}) = d_{C_1}(z) \ge c_1 + 1$.
+    \end{enumerate}
+    Because $(C_1, T)$ is a global $k$-atom with $T \subseteq B$, $|C_1| \ge k + 1$, and $c_1 \ge 2$, this contradicts Theorem~\ref{thm:atom-one-sided}.
+    \item \emph{Case 2: $d_{C_1}(z) \le c_1$ for every $z \in T$.} Then every $z \in T$ satisfies $d_{C_2}(z) \ge \delta - d_{C_1}(z) \ge (k + 1) - c_1 = |M_2| + 1$. Pick distinct $u, x \in M_1$ (as $|M_1| = c_1 \ge 2$) and $y \in M_2$, and set
+    \[
+        S_1 := (M_1 \setminus \{u\}) \cup \{y\}, \qquad S_2 := M_2 \cup \{u, x\}.
+    \]
+    Then $S_1 \cup S_2 = T$, $S_1 \cap S_2 = \{x, y\}$, $|S_1| = c_1$, and $|S_2| = k - c_1 + 2 \ge 4$. Every $w \in S_2$ has $d_{C_2}(w) \ge |M_2| + 1 = |S_2| - 1$, so Theorem~\ref{thm:path-ext} produces a simple $x$--$y$ path $P_2$ in $G[C_2 \cup S_2]$ containing at least three vertices and covering $S_2$; similarly Theorem~\ref{thm:path-ext} (if $c_1 \ge 3$, since internal vertices of $S_1$ lie in $M_1$ with $d_{C_1}(w) \ge c_1 > |S_1| - 1$) or an ear (if $c_1 = 2$, so $S_1 = \{x, y\}$) produces a simple $x$--$y$ path $P_1$ in $G[C_1 \cup S_1]$ containing at least three vertices and covering $S_1$. Gluing $(P_1, P_2)$ via Lemma~\ref{lem:glue}(2) yields $c_1 + 1 = |S_1| = c_1$, a contradiction.
+\end{itemize}
+Thus $G$ has no cut of size $< \delta$. If $G \neq K_{n,n}$, the neighborhood $N_G(v_0)$ of a minimum-degree vertex $v_0$ separates $v_0$ from another vertex in its color class (as $n \ge \delta + 1$), giving $\kappa(G) = \delta$.
+\end{proof}
+
+\subsection{Dirac Cyclability and the Regime \texorpdfstring{$\delta(G) \ge 4$}{delta(G) >= 4}}
+
+Dirac's classical cyclability theorem~\cite[Theorem~9]{Dirac1960} shows that any $m$ vertices in an $m$-connected graph ($m \ge 2$) lie on a common simple cycle. For self-containment and exact alignment with our Lean formalization (\texttt{dirac\_independent\_set\_B\_cycle}), we include an elementary constructive proof of the bipartite independent-set special case needed below.
+
+\begin{proposition}[Dirac Cyclability: Constructive Bipartite Special Case~\cite{Dirac1960}]\label{prop:dirac-indep}
+Let $G = (A, B)$ be bipartite, let $U \subseteq V(G)$ induce a connected subgraph $G[U]$ having no vertex cut of size strictly less than $m$ ($m \ge 2$), and let $Q \subseteq U \cap B$ satisfy $|Q| = m$. Then there exists a simple cycle $C \subseteq G[U]$ containing all vertices of $Q$.
+\end{proposition}
+
+\begin{proof}
+Enumerate $Q = \{q_0, q_1, \dots, q_{m-1}\} \subseteq U \cap B$. Because $q_0, q_1$ are distinct nonadjacent vertices in the connected subgraph $G[U]$ and $G[U]$ has no $1$-vertex cut, Two-Terminal Menger (Theorem~\ref{thm:menger}(2)) gives a simple cycle $C_0 \subseteq G[U]$ containing $\{q_0, q_1\}$. Inductively, for $j = 2, \dots, m - 1$, given a simple cycle $C \subseteq G[U]$ covering $Q_0 := \{q_0, \dots, q_{j-1}\}$, if $q_j \in V(C)$ we retain $C$ and proceed. Otherwise ($q_j \notin V(C)$), because $C$ alternates between $A$ and $B$, $|V(C)| \ge 2|V(C) \cap B| \ge 2|Q_0| = 2j \ge j + 2$. Applying Fan Menger (Theorem~\ref{thm:menger}(3)) inside $G[U]$ from $q_j$ to $V(C)$ for fan size $j + 1 \le m$: any separator $X \subseteq U \setminus \{q_j\}$ of size $|X| \le j < m$ leaves at least $|V(C)| - |X| \ge 2$ vertices of $V(C) \setminus X$ unreachable from $q_j$, contradicting that $G[U]$ has no cut of size $< m$. Thus a $(j + 1)$-fan exists, and Cycle Fan Rerouting (Theorem~\ref{thm:menger}(4)) absorbs $q_j$ while preserving $Q_0$.
+\end{proof}
+
+\begin{theorem}[Watkins--Mesner~\cite{WatkinsMesner1967}, Theorem~1]\label{thm:wm1}
+Let $H$ be a finite simple graph with vertex connectivity $\lambda = \kappa(H) \ge 3$. If some $(\lambda + 1)$-element subset $Q \subseteq V(H)$ lies on no simple cycle of $H$, then there exists a $\lambda$-vertex-cut $S \subseteq V(H)$ separating $H - S$ into at least $\lambda + 1$ connected components.
+\end{theorem}
+
+\begin{theorem}[Classification for $\delta(G) \ge 4$]\label{thm:ge4}
+Every cycle-conformal brace $G = (A, B)$ with $\delta(G) \ge 4$ is isomorphic to $K_{n,n}$.
+\end{theorem}
+
+\begin{proof}
+Suppose for contradiction that $G \neq K_{n,n}$. Pick $v_0 \in V(G)$ of minimum degree $\delta := \delta(G) \ge 4$; by $A \leftrightarrow B$ symmetry assume $v_0 \in A$. Then $n \ge \delta + 1$, and Theorem~\ref{thm:kappa-eq-delta} gives $\kappa(G) = \delta$. Set $H := G - v_0$ and $Q := N_G(v_0) \subseteq V(H) \cap B$ ($|Q| = \delta$). Deleting $v_0$ yields $\kappa(H) \ge \delta - 1 \ge 3$. If $\kappa(H) \ge \delta$, Proposition~\ref{prop:dirac-indep} ($m = \delta$) would put $Q$ on a simple cycle in $H$, contradicting Lemma~\ref{lem:non-cyclable}. Hence $\kappa(H) = \delta - 1 \ge 3$.
+
+Applying Theorem~\ref{thm:wm1} ($\lambda = \delta - 1 \ge 3$) to $Q$ in $H$ produces a $(\delta - 1)$-cut $S \subseteq V(H)$ separating $H - S$ into $r \ge \delta$ connected components $D_1, \dots, D_r$. Then $W := S \cup \{v_0\}$ is a minimum $\delta$-cut of $G$ with components $D_1, \dots, D_r$, so every $w \in W$ has a neighbor in every $D_j$.
+\begin{itemize}
+    \item If $W$ is mixed ($W \cap A \neq \emptyset$ and $W \cap B \neq \emptyset$), applying Lemma~\ref{lem:parity-swap} to $W$ and $D_1, \dots, D_\delta$ contradicts cycle-conformality.
+    \item If $W$ is one-sided, then $v_0 \in W \cap A$ forces $W \subseteq A$ ($|W| = \delta$). Since $\sum_{j=1}^r |D_j \cap A| = n - \delta \ge 1$, some component $D_{j_0}$ satisfies $1 \le |D_{j_0} \cap A| \le n - \delta \le n - 2$, so Lemma~\ref{lem:plummer-exp} ($m = 2$) with $N_G(D_{j_0} \cap A) \subseteq D_{j_0} \cap B$ gives $|D_{j_0} \cap B| - |D_{j_0} \cap A| \ge 2$, while every other $D_j$ satisfies $|D_j \cap B| - |D_j \cap A| \ge 1$ (either $D_j \cap A = \emptyset$ and $D_j \cap B \neq \emptyset$, or by Lemma~\ref{lem:plummer-exp}). Summing over $j = 1, \dots, r$ yields
+    \[
+        \delta = |W| = \sum_{j=1}^r \bigl(|D_j \cap B| - |D_j \cap A|\bigr) \ge (r - 1)\cdot 1 + 2 = r + 1 \ge \delta + 1,
+    \]
+    a contradiction. \qedhere
+\end{itemize}
+\end{proof}
+
+\subsection{Degree-3 Propagation and the Dichotomy}
+
+\begin{proposition}[Location of a missed triple]\label{prop:rooted}
+Let $G$ be a brace on at least eight vertices and let $v$ be any vertex. If a triple in $G-v$ lies on no common cycle, then each of its vertices is a degree-three neighbour of $v$. In particular, for $d_G(v)=3$ the only possible missed triple is $N_G(v)$.
+\end{proposition}
+
+\begin{proof}
+Choose a member $x$ of a missed triple $\{x,y,z\}$ in $H=G-v$. Since $H$ is $2$-connected, there is a cycle $C$ through $y,z$. For nonadjacent $y,z$ use two internally disjoint paths. For adjacent $y,z$ use a cycle through their edge, since $H$ has no bridge. The vertex $x$ lies outside $C$. A $3$-fan from $x$ to $C$ would allow rerouting while preserving $y,z$, by Theorem~\ref{thm:menger}(4). Hence the fan form of Menger's theorem gives a set $S$ of at most two vertices separating $x$ from $C$, disjoint from $x$ and allowed to meet $C$. There is a $2$-fan from $x$ to $C$. Its two rays must meet distinct vertices of $S$, so $|S|=2$. If $y\in S$, one ray ends at $y$. Reroute the cycle along the two rays while preserving $z$. This produces a cycle through $x,y,z$. The same argument excludes $z\in S$.
+
+In $G-(S\cup\{v\})$ the component of $x$ has both $y$ and $z$ outside it. Theorem~\ref{thm:3cut-triv} forces that component to be $\{x\}$. The minimum degree is at least three, so $N_G(x)=S\cup\{v\}$. Applying the argument to each member proves the assertion.
+\end{proof}
+
+\begin{theorem}[Degree-$3$ Propagation]\label{thm:deg3-prop}
+Let $G = (A, B)$ be a cycle-conformal brace on $2n \ge 6$ vertices. If $G$ has a vertex of degree $3$, then $G$ is $3$-regular.
+\end{theorem}
+
+\begin{proof}
+At $n=3$ the minimum degree is at least three and hence $G=K_{3,3}$. Let $n\ge4$. For each degree-three vertex $v$, the neighbourhood $N_G(v)$ is a triple on no common cycle of $G-v$, by Lemma~\ref{lem:non-cyclable}. Proposition~\ref{prop:rooted} gives degree three at each of its neighbours. The set of degree-three vertices is nonempty and closed under adjacency, so connectedness makes it all of $V(G)$.
+\end{proof}
+
+\begin{corollary}[Complete-Bipartite-or-Cubic Dichotomy]\label{cor:dichotomy}
+Using only Watkins--Mesner Theorem~1, every cycle-conformal brace $G = (A, B)$ on $2n \ge 4$ vertices is either isomorphic to $K_{n,n}$ or $3$-regular. Together with~\cite[Theorem~1.3]{GorskyKuske2026}, this proves Theorem~\ref{thm:main} and Corollary~\ref{cor:regular}.
+\end{corollary}
+
+\begin{proof}
+If $n = 2$, then $G \cong K_{2,2}$ by definition. If $n \ge 3$, Proposition~\ref{prop:brace-basic}(2) gives $\delta(G) \ge 3$; if $\delta(G) \ge 4$, Theorem~\ref{thm:ge4} gives $G \cong K_{n,n}$, and if $\delta(G) = 3$, Theorem~\ref{thm:deg3-prop} forces $G$ to be $3$-regular.
+\end{proof}
+
+\section{Cycles after vertex deletion}\label{sec:cubic}
+
+\subsection{The local obstruction}
+
+We use the necessary direction of the following characterization. Type~II omits the positive path condition in the original theorem. Type~III retains its forbidden cross-pair paths. These weakenings are sufficient for the proof.
+
+\begin{theorem}[Watkins--Mesner~\cite{WatkinsMesner1967}, Theorem~2]\label{thm:wm2}
+Let $H$ be a finite simple graph with $\kappa(H) = 2$. If some $3$-element subset $Q \subseteq V(H)$ lies on no simple cycle of $H$, then there exists $S \subseteq V(H)$ of one of the following three types:
+\begin{description}[style=unboxed,leftmargin=0cm]
+    \item[Type~I:] $|S| = 2$ and $H - S$ has $r \ge 3$ connected components.
+    \item[Type~II:] $S = \{s, s_1, s_2, s_3\}$ consists of $4$ distinct vertices such that each pair $\{s, s_m\}$ ($m \in \{1, 2, 3\}$) is a vertex cut of $H$.
+    \item[Type~III:] $S = \{s_{11}, s_{21}, s_{12}, s_{22}, s_{13}, s_{23}\}$ consists of $6$ distinct vertices such that each pair $\{s_{1m}, s_{2m}\}$ ($m \in \{1, 2, 3\}$) is a vertex cut of $H$, and for all $m \neq p$ in $\{1, 2, 3\}$, $s_{1m} s_{2p} \notin E(H)$ and no path in $(V(H) \setminus S) \cup \{s_{1m}, s_{2p}\}$ connects $s_{1m}$ to $s_{2p}$.
+\end{description}
+\end{theorem}
+
+\begin{theorem}[Deletion of a degree-three vertex]\label{thm:local-three}
+Let $G$ be a brace on $2n\ge8$ vertices and let $v$ have degree three. Then $\zeta(G-v)<3$ if and only if all three neighbours of $v$ have degree three and some vertex $s\ne v$ is adjacent to all of them. In that case $N_G(v)$ itself is a triple on no common cycle of $G-v$.
+\end{theorem}
+
+\begin{proof}
+If the stated configuration occurs, each of the three neighbours has degree two in $G-v$. A cycle containing all three would use three distinct edges at $s$. Conversely, take a triple on no common cycle in $H=G-v$, with $v\in A$ by symmetry. Such a triple exists when $\zeta(H)<3$ because $|V(H)|\ge7$ and any smaller set can be enlarged to three vertices. The brace is $3$-connected, so $H$ is $2$-connected. If $H$ were $3$-connected, Dirac's cyclability theorem~\cite[Theorem~9]{Dirac1960} would put the triple on a common cycle. Thus $\kappa(H)=2$.
+
+For any $2$-cut $\{x, y\}$ of $H$, the set $W := \{v, x, y\}$ is a $3$-cut of $G$ with $v \in W \cap A$, so Theorem~\ref{thm:3cut-triv} forces $W \subseteq A$ and yields $y_* \in B$ with $N_G(y_*) = \{v, x, y\}$. Applying Theorem~\ref{thm:wm2} to $(H, Q)$:
+\begin{itemize}
+    \item \emph{Type~I:} $W := S \cup \{v\}$ separates $G - W$ into $r \ge 3$ components $D_0, D_1, \dots, D_{r-1}$. For each $j \in \{0, 1\}$, $V(G) \setminus (W \cup D_j)$ has size $\ge 2$, so Theorem~\ref{thm:3cut-triv} forces $W \subseteq A$ and $D_j = \{b_j\}$ ($b_0 \neq b_1 \in B$). Then $|N_G(\{b_0, b_1\})| \le |W| = 3 < 2 + 2$, violating Lemma~\ref{lem:plummer-exp} ($m = 2$).
+    \item \emph{Type~II.} The cuts $\{s,s_m\}$ give distinct vertices $y_m$ with $N_G(y_m)=\{v,s,s_m\}$ for $m=1,2,3$. They exhaust $N_G(v)$ because $d_G(v)=3$, and $s$ is their common neighbour.
+    \item \emph{Type~III:} The $2$-cut property on $\{s_{1m}, s_{2m}\}$ ($m = 1, 2, 3$) yields $S \subseteq A$ (hence $S$ is independent) and distinct $y_1, y_2, y_3 \in B$ with $N_G(y_m) = \{v, s_{1m}, s_{2m}\}$; since $d_G(v)=3$, $N_G(v) = T := \{y_1, y_2, y_3\} \subseteq B$ and $N_G(T) \setminus \{v\} \subseteq S$. Set $U' := V(G) \setminus (\{v\} \cup T)$, $S_1 := \{s_{11}, s_{12}, s_{13}\}$, and $S_2 := \{s_{21}, s_{22}, s_{23}\}$.
+    \begin{enumerate}[label=(\alph*)]
+        \item \emph{Single-Span Lemma:} No $u \in S_1$ and $w \in S_2$ are connected via an $x$--$y$ path inside $U' \setminus S$ with $ux, yw \in E(G)$. Cross pairs ($u = s_{1m}, w = s_{2p}$, $m \neq p$) are ruled out directly by Type~III. For a matched pair ($u = s_{1m}, w = s_{2m}$), let $K$ be the component of $x$ in $H - S$. The vertices of $T$ are isolated in $H-S$, so $K$ misses $T$. If $K$ touches any other column of $S$, it joins a forbidden cross pair through $K$. Its neighbours in $H$ therefore lie in $\{s_{1m},s_{2m}\}$. It misses $N_G(v)=T$, so the same two vertices separate $K$ from $v$ in $G$, contrary to $3$-connectivity.
+        \item \emph{Closure Cut:} Define $\mathrm{Good} := S_1 \cup \{z \in U' \setminus S : \exists u \in S_1,\, \exists x \in U' \setminus S,\, ux \in E(G) \text{ and } x \leadsto z \text{ in } U' \setminus S\}$. Then $\mathrm{Good} \cap T = \emptyset$, and no edge joins $\mathrm{Good}$ to $R := V(G) \setminus (T \cup \mathrm{Good})$: a neighbor $b \in R$ of $a \in \mathrm{Good}$ cannot be $v$ (since $N_G(v) = T$), cannot lie in $S_1 \subseteq \mathrm{Good}$, cannot lie in $S_2$ (as $S$ is independent and by the Single-Span Lemma), and cannot lie in $U' \setminus S$ (by closure of $\mathrm{Good}$). Since $\{s_{11}, s_{12}\} \subseteq \mathrm{Good}$ and $\{v, s_{21}\} \subseteq R$, both sides of the $3$-cut $T$ have size $\ge 2$, contradicting Theorem~\ref{thm:3cut-triv}.
+    \end{enumerate}
+\end{itemize}
+Only Type~II remains, proving the equivalence.
+\end{proof}
+
+\begin{theorem}[A specified triple after any vertex deletion]\label{thm:all-triples}
+Let $G$ be a brace on at least eight vertices, $v\in V(G)$, and $Q$ a triple in $H=G-v$. Then $Q$ lies on no common cycle of $H$ if and only if its members are degree-three neighbours of $v$ and at least one of the following holds.
+\begin{enumerate}[label=(\roman*)]
+\item Some vertex of $H$ is adjacent to all of $Q$.
+\item The six neighbours in $H$ of the members of $Q$ are distinct. The graph $H-Q$ has exactly two components, each containing one neighbour of every member of $Q$.
+\end{enumerate}
+The second configuration requires $d_G(v)\ge5$. Figure~\ref{fig:triples} shows the two configurations in $H$.
+\end{theorem}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=.76cm,term/.style={circle,draw,fill=white,inner sep=1.3pt,font=\small},
+  vertex/.style={circle,fill=black,inner sep=1.5pt}]
+\node[vertex,label=left:$s$] (s) at (0,0) {};
+\foreach \i/\y in {1/1,2/0,3/-1}{
+  \node[term] (q\i) at (1.35,\y) {$q_{\i}$};
+  \node[vertex] (a\i) at (2.7,\y) {};
+  \draw (s)--(q\i)--(a\i);
+}
+\node[font=\small] at (1.35,-1.85) {(i) Common neighbour};
+\draw[rounded corners=6pt] (4.25,-1.4) rectangle (5.7,1.4);
+\draw[rounded corners=6pt] (8.6,-1.4) rectangle (10.05,1.4);
+\node at (4.86,0) {$D_1$};
+\node at (9.44,0) {$D_2$};
+\foreach \i/\y in {1/1,2/0,3/-1}{
+  \node[vertex] (l\i) at (5.55,\y) {};
+  \node[term] (t\i) at (7.15,\y) {$q_{\i}$};
+  \node[vertex] (r\i) at (8.75,\y) {};
+  \draw (l\i)--(t\i)--(r\i);
+}
+\node[font=\small] at (7.15,-1.85) {(ii) Two components of $H-Q$};
+\end{tikzpicture}
+\caption{In $H=G-v$, each $q_i$ has just the two incident edges shown. A cycle through $Q$ would use three edges at $s$ in (i), or pass between $D_1$ and $D_2$ three times in (ii).}\label{fig:triples}
+\end{figure}
+
+\begin{proof}
+Assume $v\in A$. Every $2$-cut $P$ of $H$ lies in $A$ and cuts off a vertex $b_P\in B$ with $N_G(b_P)=P\cup\{v\}$, by Theorem~\ref{thm:3cut-triv}. The Type~I argument above applies at every degree of $v$, so $H-P$ has exactly two components. One is $\{b_P\}$ and the other has at least four vertices. Different $P$ give different $b_P$.
+
+Apply the rooted form of the Watkins--Mesner theorem~\cite[Theorem~1.2]{YuZickfeld2006} to a missed triple in the $2$-connected graph $H$. Its first case would give a $2$-cut with three components. In each remaining case there are distinct $2$-cuts $P_i$ and pairwise disjoint components $D_i$ of $H-P_i$, each containing its prescribed terminal. If $D_i$ is the large component, all other $D_j$ lie in $P_i\cup\{b_{P_i}\}$, a set of size three. Each must then be its singleton $\{b_{P_j}\}$. But $b_{P_j}\in B$ is distinct from $b_{P_i}$, so it lies outside that set. Thus every $D_i$ is its singleton. In the common-cut-vertex case of the rooted theorem, the shared vertex of the $P_i$ sees all three terminals. In the disjoint-cuts case, deleting the three $D_i$ leaves two components each containing one vertex of each $P_i$. These are precisely (i) and (ii).
+
+Conversely, a cycle through the triple would use both edges at each of its members in $H$. In (i) this uses three edges at the common neighbour. In (ii) the cycle would switch components three times, which is impossible on a closed walk. In (ii) each component contains three distinct neighbours of $Q$. If $d_G(v)\le4$, $v$ has at most one neighbour outside $Q$ and cannot link the two components in $G-Q$. The cut $Q$ would then have two sides of size at least three, contrary to Theorem~\ref{thm:3cut-triv}.
+\end{proof}
+
+\begin{remark}
+The degree-five threshold is attained. Take two disjoint copies of $K_{3,2}$ with larger shores $\{a_1,a_2,a_3\}$ and $\{c_1,c_2,c_3\}$. Add three vertices $q_i$ adjacent to $a_i,c_i$ and a vertex $v$ adjacent to all $q_i$ and one vertex of each smaller shore. This graph has seven vertices of each colour. To check the brace property it suffices by Hall to show that each nonempty set $S\subseteq\{a_i,c_i\}_{i=1}^3\cup\{v\}$ of size at most five has at least $|S|+2$ neighbours. If $v\notin S$ and $S$ meets just one block, it sees its own indices and two more vertices. If it meets both, its surplus is four minus the number of indices represented twice, at least two. If $v\in S$, it sees at least five vertices, at least six when $S$ meets one block, and all seven when it meets both. The graph is connected, and the expansion extends any two independent edges. Here $d_G(v)=5$, and deleting $v$ and $\{q_1,q_2,q_3\}$ leaves exactly the two original blocks.
+\end{remark}
+
+\begin{remark}
+The common-neighbour configuration at a degree-three root occurs on ten vertices. Take one shore $\{v,s,z_1,z_2,z_3\}$ and the other $\{y_1,y_2,y_3,t_1,t_2\}$. Join $y_i$ to $v,s,z_i$ and join each $t_j$ to $s,z_1,z_2,z_3$. To check the brace criterion, a nonempty set of at most three vertices on the first shore containing $s$ sees all five vertices. A set of $q$ of the $z_i$ sees $q+2$ vertices. The vertex $v$ alone sees three, and $v$ together with any $z_i$ sees all five. After any two matched edges are removed these inequalities give Hall's condition on the remaining three vertices per shore. The same inequalities, or an explicit perfect matching, give matchability of the entire graph. No cycle of $G-v$ contains all three $y_i$. This order is smallest for the configuration among braces on at least eight vertices. Indeed, the third neighbours of the $y_i$, besides $v,s$, must be distinct by the $+2$ expansion bound applied to each pair.
+\end{remark}
+
+\begin{corollary}[Cubic deletion cyclability]\label{thm:cubic-zeta}
+If $G$ is a cubic brace on at least eight vertices, then $\zeta(G-v)\ge3$ for every vertex $v$. The only cubic cycle-conformal brace is $K_{3,3}$.
+\end{corollary}
+
+\begin{proof}
+In the exceptional configuration of Theorem~\ref{thm:local-three}, cubicity gives $N_G(\{v,s\})=N_G(v)$ of size three. The two vertices $v,s$ have the same colour, so the brace expansion inequality requires at least four neighbours. The triple $N_G(v)$ therefore lies on a cycle of $G-v$, which isolates $v$ on deletion. A cubic brace on six vertices is $K_{3,3}$.
+\end{proof}
+
+\begin{corollary}[Linear-time obstruction at minimum degree three]\label{cor:cubic-alg}
+In any noncomplete brace of minimum degree three, a nonconformal cycle and a vertex it isolates can be found in $O(|V|+|E|)$ time.
+\end{corollary}
+
+\begin{proof}
+A brace of minimum degree three on six vertices is complete, so the input has at least eight vertices. For cubic input choose any $v$. Otherwise, connectedness gives an edge from the nonempty set of degree-three vertices to a vertex of larger degree. Choose its degree-three end $v$. In the cubic case Corollary~\ref{thm:cubic-zeta} applies. In the other case the neighbour of larger degree excludes the exception in Theorem~\ref{thm:local-three}. In both cases run the three-terminal cycle algorithm of Fleischner and Woeginger~\cite{FleischnerWoeginger1992} on $G-v$ with terminals $N_G(v)$. It returns a cycle covering those terminals, and deleting it isolates $v$. Computing the degrees, choosing $v$, and the single algorithm call take linear time.
+\end{proof}
+
+\subsection{Auxiliary Intermediate Bounds for Regular Braces}\label{sec:aux-regular}
+
+{\sloppy
+The following bounds give an alternative proof for regular braces. They describe how a hypothetical cut of size smaller than the degree constrains its components and the cyclability of a vertex deletion. The last bound uses the sum of the degrees from the cut into a smallest component.\par
+}
+
+\begin{proposition}[Auxiliary Regular-Case Bounds]\label{prop:aux-regular}
+Let $G = (A, B)$ be an $\ell$-regular cycle-conformal brace ($\ell \ge 5$) with $k = \kappa(G)$ satisfying $4 \le k \le \ell - 1$.
+\begin{enumerate}[label=(\arabic*)]
+    \item \emph{(Component-Index Bound)} Every $k$-cut $T$ of $G$ separates $G - T$ into at most $k - 1$ connected components.
+    \item \emph{(Atom Cyclability Bound)} For every $k$-atom $(C_1, T)$ of $G$ and every $v \in C_1$, $\zeta(G - v) \ge k + 1$.
+    \item \emph{(Degree-Sum Staircase)} No $k$-atom $(C_1, T)$ has a one-sided supporting cut $T \subseteq A$ or $T \subseteq B$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (1), if a $k$-cut $T$ produced $r \ge k \ge 4$ components, minimality of $|T| = \kappa(G)$ makes every $t \in T$ touch every component: if $T$ is mixed, Lemma~\ref{lem:parity-swap} contradicts cycle-conformality; if $T \subseteq A$ (or symmetrically $T \subseteq B$), Lemma~\ref{lem:closed-piece} forces $|D_j \cap B| - |D_j \cap A| \ge 2$ on every component $D_j$, summing to $k \ge 2r \ge 2k$, contradiction.
+
+For (2), let $(C_1, T)$ be a $k$-atom and $v \in C_1$. By the classical Watkins--Mader--Hamidoune fragment argument (\texttt{Atoms.lean}, using $|C_1| \ge 2\ell - k \ge k + 2$), $C_1$ is disjoint from every $k$-cut of $G$, so $H := G - v$ satisfies $\kappa(H) = k \ge 4$. Suppose for contradiction that some $(k + 1)$-set $Q \subseteq V(H)$ lies on no simple cycle of $H$. Theorem~\ref{thm:wm1} ($\lambda = k \ge 4$) yields a $k$-cut $S \subseteq V(H)$ splitting $H - S$ into $r \ge k + 1$ components $D_1, \dots, D_r$, and $W := S \cup \{v\}$ separates $G - W$ into the same $r$ components with $|W| = k + 1$. (Crucially, $W$ is not automatically a minimum cut of $G$, so $v$ need not touch every $D_j$.) Consider the color-class split of $S$:
+\begin{itemize}
+    \item \emph{$S \subseteq A$:} If $v \in A$, then $W \subseteq A$ has $|W| = k + 1$, and since $n \ge \ell + 1 \ge k + 2$, at least one $D_{j_0}$ meets $A$ (contributing $|D_{j_0} \cap B| - |D_{j_0} \cap A| \ge 2$ by Lemma~\ref{lem:plummer-exp}), while every other $D_j$ contributes at least $1$, summing to $k + 1 \ge r + 1 \ge k + 2$, contradiction. If $v \in B$, then $|W \cap A| = k$ and $|W \cap B| = 1$: every $D_j$ satisfies $|D_j \cap B| \ge |D_j \cap A| + 1$ (trivially if $D_j \cap A = \emptyset$, and via Lemma~\ref{lem:plummer-exp} on $D_j \cap A$ with $N_G(D_j \cap A) \subseteq (D_j \cap B) \cup \{v\}$ otherwise), summing to $k - 1 = |W \cap A| - |W \cap B| \ge r \ge k + 1$, contradiction.
+    \item \emph{$S \subseteq B$:} Symmetric to $S \subseteq A$ for both $v \in B$ and $v \in A$.
+    \item \emph{$S$ mixed ($|S \cap A| \ge 1$ and $|S \cap B| \ge 1$):} Minimality of $|S| = \kappa(H)$ guarantees that every $s \in S$ touches every component $D_1, \dots, D_r$.
+    \begin{enumerate}[label=(\alph*)]
+        \item If $v$ touches every component $D_j$ ($1 \le j \le r$), then every vertex of the mixed $(k + 1)$-set $W = S \cup \{v\}$ touches $D_1, \dots, D_{k+1}$ and $N_G(D_1) \subseteq W$, so Lemma~\ref{lem:parity-swap} applied to $W$ contradicts cycle-conformality.
+        \item If $v$ misses some component $D_{j_0}$, then $N_G(D_{j_0}) \subseteq S$. Using $D_{j_0}$ as the distinguished closed piece together with any $k - 1$ other components from $\{D_1, \dots, D_r\} \setminus \{D_{j_0}\}$ (available since $r \ge k + 1$), Lemma~\ref{lem:parity-swap} applied to the mixed $k$-set $S$ contradicts cycle-conformality.
+    \end{enumerate}
+\end{itemize}
+
+For (3), if $T \subseteq B$, double counting edges out of $C_1 \cap A$ and $C_1 \cap B$ gives $\sum_{t \in T} d_{C_1}(t) = \ell c_1$ where $c_1 := |C_1 \cap A| - |C_1 \cap B| \in [2, k - 2]$. Ordering $T$ as $d_{C_1}(t_0) \le \dots \le d_{C_1}(t_{k-1}) \le \ell$ and taking the heaviest suffix $(x_0, \dots, x_{c_1}) := (t_{k-c_1-1}, \dots, t_{k-1})$, any failure $d_{C_1}(x_i) \le i$ ($2 \le i \le c_1$) bounds the total sum above by $(k - c_1 + i) i + (c_1 - i)\ell < c_1 \ell$ (since $k \le \ell - 1$ and $i \le c_1$), contradiction. Thus $d_{C_1}(x_i) \ge i + 1$ for all $2 \le i \le c_1$, contradicting Theorem~\ref{thm:atom-one-sided}.
+\end{proof}
+
+\input{tight_cuts}
+
+\section{Lengths and matching deficits of obstruction cycles}\label{sec:sharpness}
+
+A Hamiltonian cycle always leaves the empty perfect matching. We first determine how close to Hamiltonian a shortest obstruction can be.
+
+\begin{theorem}[Optimal Universal Cycle-Length Cutoff: $K_{n,n} - ab$]\label{thm:kn-minus-edge}
+For every integer $n \ge 4$, let $G_n := K_{n,n} - a_0 b_0$ be obtained from $K_{n,n}$ by deleting a single edge $a_0 b_0$. Then:
+\begin{enumerate}[label=(\arabic*)]
+    \item $G_n$ is a brace;
+    \item every simple cycle $C \subseteq G_n$ of length $|V(C)| \le 2n - 4$ is conformal;
+    \item $G_n$ contains a nonconformal simple cycle of length $2n - 2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Write $A = \{0, \dots, n - 1\}$ and $B = \{0, \dots, n - 1\}$ with missing edge $a_0 = 0, b_0 = 0$. Note that for any balanced subsets $A' \subseteq A$ and $B' \subseteq B$ of equal size $m := |A'| = |B'| \ge 2$, the induced subgraph $G_n[A' \cup B']$ has a perfect matching: fix any bijection $\sigma : A' \to B'$; if $(0, 0)$ is not matched by $\sigma$, we are done, and if $0 \in A'$ and $\sigma(0) = 0 \in B'$, picking any $a' \in A' \setminus \{0\}$ (possible since $m \ge 2$) and swapping the images of $0$ and $a'$ gives a perfect matching of $G_n[A' \cup B']$ avoiding $(0, 0)$.
+
+For (1), $G_n$ is connected (for any $a \in A, b \in B$, if $a = 0, b = 0$ then $0_A - 1_B - 1_A - 0_B$ is a path). Given any $2$-matching $\{a_1 b_1, a_2 b_2\}$ in $G_n$, the remaining sets $A \setminus \{a_1, a_2\}$ and $B \setminus \{b_1, b_2\}$ have size $n - 2 \ge 2$, so the balanced matching observation extends $\{a_1 b_1, a_2 b_2\}$ to a perfect matching; thus $G_n$ is a brace. For (2), if $C \subseteq G_n$ is a simple cycle of length $|V(C)| = 2t \le 2n - 4$, then $A \setminus V(C)$ and $B \setminus V(C)$ have equal size $n - t \ge 2$, so $G_n - V(C)$ admits a perfect matching. For (3), the simple cycle
+\[
+    (1_A, 1_B, 2_A, 2_B, \dots, (n - 1)_A, (n - 1)_B)
+\]
+has length $2n - 2$ in $G_n$ (using only vertices with index $\ge 1$, where $G_n$ is complete), and $G_n - V(C)$ consists solely of $\{0_A, 0_B\}$, which has no edge and therefore no perfect matching.
+\end{proof}
+
+\begin{corollary}[Exact Cycle-Length Cutoff $2n - 2$]\label{cor:cutoff}
+In any balanced bipartite graph $G$ on $2n$ vertices, every Hamiltonian cycle ($|V(C)| = 2n$) is automatically conformal (its complement is empty), and every non-Hamiltonian simple cycle has even length at most $2n - 2$; hence $G$ is cycle-conformal if and only if every simple cycle of length at most $2n - 2$ is conformal. By Theorem~\ref{thm:kn-minus-edge}, for every $n \ge 4$, $2n - 2$ is the exact optimal universal cycle-length cutoff certifying cycle-conformality, even when $G$ is promised to be a brace (checking through the preceding even length $2n - 4$ does not suffice).
+\end{corollary}
+
+\input{rectangles}
+
+\begin{proposition}[Necessity of the Brace Hypothesis: Even Cycles]\label{prop:even-cycles}
+For every integer $n \ge 3$, the even cycle $C_{2n}$ is $2$-regular, matching-covered ($1$-extendable), and cycle-conformal, yet $C_{2n}$ is neither complete bipartite nor a brace.
+\end{proposition}
+
+\begin{proof}
+Every edge of $C_{2n}$ extends to one of the two complementary perfect matchings of $C_{2n}$, and the unique simple cycle of $C_{2n}$ is $C_{2n}$ itself, whose complement is the empty graph (trivially admitting the empty perfect matching). However, $C_{2n}$ fails $2$-extendability for $n \ge 3$ (a $2$-matching separating $C_{2n}$ into two odd paths cannot extend).
+\end{proof}
+
+\begin{proposition}\label{prop:regular-nonbraces}
+For every $d\ge2$ there is a finite simple connected $d$-regular, matching-covered, cycle-conformal bipartite graph on $4d$ vertices.
+\end{proposition}
+
+\begin{proof}
+Take two copies of $K_{d,d}$, choose an edge $a_i b_i$ in copy $i$, and replace the two chosen edges by $a_1 b_2,a_2 b_1$. The result is connected and $d$-regular. Every regular bipartite graph of positive degree decomposes into perfect matchings by repeated applications of Hall's theorem, so the graph is matching covered.
+
+A cycle meeting both copies uses both crossing edges. In each copy its path joins opposite colours, and deleting that path leaves a balanced complete bipartite graph. For a cycle inside one copy, the other copy has a perfect matching avoiding its missing edge. The balanced residual in the first copy also has a perfect matching unless it consists of the two endpoints of the missing edge alone. In that case use the two crossing edges and match the remaining $K_{d-1,d-1}$ in the other copy. Thus every cycle is conformal. The graph has $2d$ vertices per shore and degree $d$, so it is noncomplete.
+\end{proof}
+
+For $d=3$ this gives a counterexample to Theorem~1.8 as stated in version~1 of~\cite{GorskyKuske2026}. The graph is cubic, bipartite, matching covered, and cycle-conformal. Yet $|V|-2=10$ is additive under tight-cut decomposition, while each $K_{3,3}$ leaf contributes four. Its brace factors therefore cannot all be $K_{3,3}$. Their cubic-brace Theorem~1.3 applies to a different class and is the result used in Corollary~\ref{cor:dichotomy}.
+
+\begin{remark}[Directions for Further Work]\label{rem:open}
+{\sloppy
+Two natural follow-up directions remain:
+\begin{enumerate}[label=(\arabic*)]
+    \item \emph{Eliminating the Watkins--Mesner axioms from the Lean formalization:} Replacing Theorem~\ref{thm:wm1} inside Theorem~\ref{thm:ge4} by a direct bipartite argument would eliminate the \texttt{watkins\_mesner\_theorem\_1} dependency from the complete-bipartite-or-cubic dichotomy (Corollary~\ref{cor:dichotomy}) and from Theorem~\ref{thm:ge4}. Eliminating \texttt{watkins\_mesner\_theorem\_2} from the independent cubic formalization (Theorem~\ref{thm:cubic-zeta}) requires separately formalizing or replacing the cubic cyclability argument. Formalizing or replacing both Watkins--Mesner theorems would remove both external graph-theoretic axioms from the self-contained Lean development.
+    \item \emph{Witnesses at higher degree.} We give a linear-time witness algorithm at minimum degree three in Corollary~\ref{cor:cubic-alg}. For noncomplete braces of minimum degree at least four, can one also construct a nonconformal cycle in linear time?
+\end{enumerate}\par
+}
+\end{remark}
+
+\section{Formal verification}\label{sec:lean}
+
+The Lean~4.36.0 project in \decl{lean/} at \href{https://github.com/ifncao/cycle-conformal-braces/tree/v1.0.0/lean}{GitHub release~v1.0.0} has no external package dependencies. A graph of order $2n$ has vertex type $\operatorname{Fin}(n)\sqcup\operatorname{Fin}(n)$ and a relation between the summands. A simple cycle is a duplicate-free list with at least three vertices and all cyclic edges present. A residual perfect matching is an adjacency-preserving bijection from the surviving left vertices to the surviving right vertices. The brace predicate requires connectedness and, when $n\ge3$, both a perfect matching and extension of every pair of disjoint edges. When $n=2$ it requires all four cross edges.
+
+\paragraph{What the two external theorems supply.}
+An induced-subgraph connectivity of $\lambda$ requires an actual cut of that size and rules out smaller cuts. In the ranges used here, a bad $(\lambda+1)$-set and Dirac's lower bound give $\zeta=\lambda$, the hypothesis of Watkins and Mesner~\cite[p.~1319]{WatkinsMesner1967}. At $\lambda\ge3$ the first external declaration returns a $\lambda$-cut with at least $\lambda+1$ components. At $\lambda=2$ the second returns one of the three necessary configurations of Theorem~\ref{thm:wm2}. In Type~III the excluded paths include an edge, a path with one internal vertex, and a path with more internal vertices. This information is exactly what the deletion proof uses. Neither external theorem is proved in the Lean project.
+
+\paragraph{Main declarations.}
+The full equivalence in Theorem~\ref{thm:main} is \decl{cycle_conformal_brace_iff_complete}. The forward direction uses both Watkins--Mesner declarations. The dichotomy preceding the cubic step uses only the first. For a specified triple at a degree-three root, \decl{degree_three_triple_noncyclable_iff} and the cubic deletion corollary use only the second. At an arbitrary root, \decl{noncyclable_triple_terminals} proves the degree and adjacency conclusion of Proposition~\ref{prop:rooted} using only standard axioms. The converse for complete bipartite graphs, the individual-cycle Hall criterion \decl{conformal_iff_cut_crossing_bounds}, and the rectangle matching results in \decl{Rectangle.lean} use only Lean's standard axioms. The project also contains the Menger fan argument, the cut estimates, the sharp two-part partition lemma, and the atom argument in the main proof. The Plummer expansion proof covers $n\ge 2m-1$ as described in Remark~\ref{rem:plummer-range}.
+
+\paragraph{Scope and reproduction.}
+The two-configuration refinement for arbitrary roots in Theorem~\ref{thm:all-triples}, the tight-cut gluing and recognition results in Section~\ref{sec:tight}, the running-time arguments, the examples outside braces, and the general defect-form Hall bound at the end of Section~\ref{sec:rectangle} have paper proofs. The accompanying Lean sources and axiom inventory identify each machine-checked result. From \decl{lean/}, run \texttt{lake build}, then \texttt{lake env lean Audit.lean}. The file \decl{AXIOM_AUDIT_OUTPUT.txt} records this output. The companion \decl{check_axioms.py} checks the dependency groups and the saved transcript. For a kernel replay run \texttt{lake env leanchecker \mbox{-{}-fresh} GorskyKuske}. The two Python graph verifiers exercise finite examples independently of the proofs.
+
+\paragraph{Acknowledgments.} GPT and Gemini assisted with manuscript drafting, error checking, and verification of the Lean formalization. Lean~4 checked the formal proofs relative to the axioms stated above.
+
+\begin{thebibliography}{99}
+\small
+\raggedright
+\setlength{\itemsep}{2pt}
+
+\bibitem{BorodinKostochka1977}
+O.~V.~Borodin and A.~V.~Kostochka,
+\emph{On an upper bound of a graph's chromatic number, depending on the graph's degree and density},
+J.\ Combin.\ Theory Ser.\ B \textbf{23} (1977), 247--250.
+
+\bibitem{Dalwadi2025}
+A.~Y.~Dalwadi, K.~R.~Shenvi Pause, A.~A.~Diwan, and N.~Kothari,
+\emph{Planar cycle-extendable graphs},
+Discrete Math.\ Theor.\ Comput.\ Sci.\ \textbf{27} (2025), no.~2. \href{https://doi.org/10.46298/dmtcs.13929}{doi:10.46298/dmtcs.13929}.
+
+\bibitem{Dirac1960}
+G.~A.~Dirac,
+\emph{In abstrakten Graphen vorhandene vollst\"andige $4$-Graphen und ihre Unterteilungen},
+Math.\ Nachr.\ \textbf{22} (1960), 61--85.
+
+\bibitem{FleischnerWoeginger1992}
+H.~Fleischner and G.~J.~Woeginger,
+\emph{Detecting cycles through three fixed vertices in a graph},
+Inform.\ Process.\ Lett.\ \textbf{42} (1992), no.~1, 29--33.
+
+\bibitem{Goring2000}
+F.~G\"oring,
+\emph{Short proof of Menger's theorem},
+Discrete Math.\ \textbf{219} (2000), 295--296.
+
+\bibitem{GorskyKuske2026}
+M.~Gorsky and C.~Kuske,
+\emph{On non-planar, cycle-conformal graphs},
+Preprint (2026), \href{https://arxiv.org/abs/2602.07331}{arXiv:2602.07331}.
+
+\bibitem{Hamidoune1980}
+Y.~O.~Hamidoune,
+\emph{On critically $h$-connected simple graphs},
+Discrete Math.\ \textbf{32} (1980), 257--262.
+
+\bibitem{Lovasz1987}
+L.~Lov\'asz, \emph{Matching structure and the matching lattice},
+J.\ Combin.\ Theory Ser.\ B \textbf{43} (1987), 187--222. \href{https://doi.org/10.1016/0095-8956(87)90021-9}{doi:10.1016/0095-8956(87)90021-9}.
+
+\bibitem{Maurya2026}
+A.~Maurya, \emph{Towards characterization of cubic cycle-extendable graphs},
+Fourth Meru Combinatorics Conference, IIT Bhilai, poster abstract, 1 June 2026, p.~19.
+Abstract reporting joint work with A.~A.~Diwan and N.~Kothari.
+\href{https://drive.google.com/file/d/1c1Bis8N4RZ7ery74zh9OrUAra2tgWm6u/view}{Conference booklet}.
+
+\bibitem{RobertsonSeymour1995}
+N.~Robertson and P.~D.~Seymour, \emph{Graph minors. XIII. The disjoint paths problem},
+J.\ Combin.\ Theory Ser.\ B \textbf{63} (1995), 65--110.
+
+\bibitem{ZhangVanDam2023}
+Y.~Zhang and E.~R.~van Dam, \emph{Matching extension and distance spectral radius},
+Linear Algebra Appl.\ \textbf{674} (2023), 244--255.
+\href{https://arxiv.org/abs/2303.17284}{arXiv:2303.17284}.
+
+\bibitem{LouYu2004}
+D.~Lou and Q.~Yu,
+\emph{Connectivity of $k$-extendable graphs with large $k$},
+Discrete Appl.\ Math.\ \textbf{136} (2004), 55--61.
+
+\bibitem{Kothari2022}
+N.~Kothari, \emph{Cycle-extendable graphs}, IIT Madras theory seminar, 30 August 2022.
+\href{https://theory.cse.iitm.ac.in/tMeet.php}{Seminar abstract}, reporting joint work with
+R.~Adak, M.~H.~de Carvalho, A.~A.~Diwan and K.~R.~Shenvi Pause.
+
+\bibitem{GuoZhang2003}
+X.~Guo and F.~Zhang, \emph{Planar $k$-cycle resonant graphs with $k=1,2$},
+Discrete Appl.\ Math.\ \textbf{129} (2003), 383--397.
+
+\bibitem{Lovasz1966}
+L.~Lov\'asz,
+\emph{On decomposition of graphs},
+Studia Sci.\ Math.\ Hungar.\ \textbf{1} (1966), 237--238.
+
+\bibitem{LovaszPlummer1986}
+L.~Lov\'asz and M.~D.~Plummer,
+\emph{Matching Theory},
+North-Holland Mathematics Studies \textbf{121}, Elsevier, Amsterdam, 1986.
+
+\bibitem{Mader1971}
+W.~Mader,
+\emph{Eine Eigenschaft der Atome endlicher Graphen},
+Arch.\ Math.\ (Basel) \textbf{22} (1971), 333--336.
+
+\bibitem{Plummer1980}
+M.~D.~Plummer,
+\emph{On $n$-extendable graphs},
+Discrete Math.\ \textbf{31} (1980), 201--210.
+
+\bibitem{Plummer1986}
+M.~D.~Plummer,
+\emph{Matching extension in bipartite graphs},
+Congr.\ Numer.\ \textbf{54} (1986), 245--258.
+
+\bibitem{SchweserStiebitz2021}
+T.~Schweser and M.~Stiebitz,
+\emph{Vertex partition of hypergraphs and maximum degenerate subhypergraphs},
+Electron.\ J.\ Graph Theory Appl.\ \textbf{9} (2021), no.~1, 1--9.
+
+\bibitem{ThomasWhalen2016}
+R.~Thomas and P.~Whalen,
+\emph{Odd $K_{3,3}$ subdivisions in bipartite graphs},
+J.\ Combin.\ Theory Ser.\ B \textbf{118} (2016), 76--87.
+
+\bibitem{Watkins1970}
+M.~E.~Watkins,
+\emph{Connectivity of transitive graphs},
+J.\ Combin.\ Theory \textbf{8} (1970), 23--29.
+
+\bibitem{WatkinsMesner1967}
+M.~E.~Watkins and D.~M.~Mesner,
+\emph{Cycles and connectivity in graphs},
+Canad.\ J.\ Math.\ \textbf{19} (1967), 1319--1328. \href{https://doi.org/10.4153/CJM-1967-121-2}{doi:10.4153/CJM-1967-121-2}.
+
+\bibitem{YuZickfeld2006}
+X.~Yu and F.~Zickfeld, \emph{Reducing Haj\'os' $4$-coloring conjecture to $4$-connected graphs},
+J.\ Combin.\ Theory Ser.\ B \textbf{96} (2006), 482--492.
+\href{https://doi.org/10.1016/j.jctb.2005.10.001}{doi:10.1016/j.jctb.2005.10.001}.
+
+\end{thebibliography}
+
+\end{document}

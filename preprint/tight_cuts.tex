@@ -1,0 +1,34 @@
+\section{Gluing across a tight cut}\label{sec:tight}
+
+Let $G$ be a finite matching-covered graph, that is, a connected graph with at least one edge in which every edge belongs to a perfect matching. In this section we allow nonbipartite graphs and ask whether every \emph{even} cycle is conformal. A cut $F=\partial X$ is \emph{tight} if every perfect matching uses exactly one edge of $F$. Write $Y=V(G)\setminus X$. Contracting $Y$ to a marker gives the factor $G_X$, and contracting $X$ gives $G_Y$. We discard loops and identify parallel edges, keeping track of their preimages when lifting a matching. Both factors are matching covered, since a perfect matching containing any specified original edge projects across a tight cut.
+
+\begin{theorem}[Gluing criterion]\label{thm:tight-glue}
+Let $F$ be a nontrivial tight cut of a matching-covered graph $G$. Every even cycle of $G$ is conformal if and only if
+\begin{enumerate}[label=(\roman*)]
+\item every even cycle of each of $G_X,G_Y$ is conformal, and
+\item each even cycle of $G$ meeting $F$ uses exactly two edges of $F$, one in each alternating edge class of the cycle.
+\end{enumerate}
+In a bipartite graph condition~\textup{(ii)} says precisely that no simple cycle uses four or more edges of $F$.
+\end{theorem}
+
+\begin{proof}
+The descent to the two factors is the tight-cut lemma of Dalwadi, Shenvi Pause, Diwan and Kothari~\cite[Lemma~2.4]{Dalwadi2025}. For a conformal even cycle $C$, adjoining each of its two alternating edge classes to the same perfect matching of $G-V(C)$ gives two perfect matchings of $G$. Each uses one edge of $F$. If $C$ meets $F$, it crosses at least twice, so the two matchings use different cut edges on $C$. This proves necessity.
+
+Conversely, first suppose that $C$ lies entirely in $X$. A perfect matching of $G_X-V(C)$ matches its marker to some $x\in X$. Choose an original cut edge $xy$ representing that matching edge. A perfect matching of $G$ containing $xy$ uses no other cut edge. Its restriction matches $Y-\{y\}$ perfectly. Combining this restriction with $xy$ and the internal edges of the first matching covers $G-V(C)$. The argument for $C$ contained in $Y$ is identical.
+
+Now let $C$ cross $F$. Removing its two crossing edges leaves a path on each shore, possibly a single vertex. The alternating-class condition says that both paths have even length. In $X$, if the path has distinct ends, close it through the marker of $G_X$. The resulting even cycle is conformal in $G_X$, so deleting the path leaves a perfect matching on the rest of $X$. If the path is a single vertex $x$, use a perfect matching of $G_X$ containing the edge from $x$ to the marker, then discard that edge. The same argument on $Y$ gives the other half of the desired matching.
+
+Finally suppose $G$ is bipartite. Any perfect matching shows that the two colour counts on $X$ differ by one. Its unique cut edge has its $X$-end in the larger colour class. Every cut edge occurs in some perfect matching, so every cut edge has this orientation. Thus two crossings on $C$ bound an even path on each shore, proving the last assertion.
+\end{proof}
+
+\begin{corollary}[Decomposition and recognition]\label{cor:tight-recognition}
+Fix any tight-cut decomposition tree of a bipartite matching-covered graph. The graph is cycle-conformal if and only if each leaf is complete bipartite and, at each internal node, no simple cycle of that node crosses its chosen cut four or more times. For arbitrary finite bipartite inputs, one can decide in deterministic polynomial time whether every cycle is conformal, and whether this holds together with existence of a perfect matching as in~\cite{GorskyKuske2026}.
+\end{corollary}
+
+\begin{proof}
+A leaf of order at least four is a brace, so Theorem~\ref{thm:main} applies. The single edge $K_{1,1}$ also satisfies the assertion. Apply Theorem~\ref{thm:tight-glue} from the leaves to the root. In particular the cut is tested in the graph at the node where the contraction takes place. The cut condition matters even when the leaves are complete~\cite[Fig.~1 and Lemma~4.4]{GorskyKuske2026}.
+
+The potential $|V|-2$ is additive under a split, and each nontrivial child has order at least four. Hence the tree has linearly many nodes. Tight-cut decomposition takes polynomial time~\cite{Lovasz1987,GorskyKuske2026}. At any node enumerate four distinct edges of its cut. Subdivide each once. A simple cycle contains those four edges precisely when a simple cycle in the subdivision contains all four new vertices. Split each new degree-two vertex into two leaves, one incident with each of its former neighbours. Try each cyclic order of the four pairs and each orientation of the pairs. For each choice ask for four vertex-disjoint paths linking the outgoing leaf of each pair to the incoming leaf of the next. Gluing the split leaves back gives the required cycle, and cutting such a cycle gives the four paths. The number of orders and orientations is constant. The undirected disjoint paths algorithm for four terminal pairs is polynomial~\cite{RobertsonSeymour1995}, including when the original cut edges share ends.
+
+For arbitrary bipartite input, first test for a perfect matching. Under the convention in~\cite{GorskyKuske2026} a graph failing this test is rejected. Under the universal cycle condition alone, a forest satisfies the condition vacuously. If a cycle exists and there is no perfect matching, that cycle cannot be conformal, since its alternating edges could otherwise complete a perfect matching. In the remaining case mark every edge belonging to some perfect matching by testing for a perfect matching after deleting its ends. An unmarked edge on a cycle certifies failure, since a conformal cycle extends either alternating edge class to a perfect matching. Test this by finding the bridges. When all unmarked edges are bridges, every cycle lies in one component of the marked edges. Any perfect matching of the whole graph restricts to a perfect matching of each such component, which is itself matching covered. A conformal cycle in its component extends to the whole graph using perfect matchings of the other components. Conversely, a complementary matching in the whole graph extends with alternating edges to a perfect matching, all of whose edges are marked, so it restricts to a complementary matching in the component. Testing the components proves the claim.
+\end{proof}
